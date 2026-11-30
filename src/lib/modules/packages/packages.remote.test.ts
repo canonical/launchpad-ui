@@ -5,6 +5,7 @@ import { DEFAULT_PACKAGES_FILTERS } from "#lib/modules/packages/filters/constant
 import { MAX_BINARY_NAMES } from "./constants.js";
 import { getSourcePackages } from "./packages.remote.js";
 import { packageListing } from "./test.fixtures.js";
+import { MAIN_LAUNCHPAD_BASE_HOST } from "$app/env/private";
 
 vi.mock("$app/server", () => ({
   query: (schema: v.GenericSchema, handler: (args: unknown) => unknown) =>
@@ -12,15 +13,6 @@ vi.mock("$app/server", () => ({
       __: { type: "query" },
     }),
 }));
-// TODO: Reduce repeated env mocks (https://warthogs.atlassian.net/browse/LP-5132)
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      MAIN_LAUNCHPAD_BASE_HOST: "https://lp.example",
-    }) satisfies Partial<typeof import("$app/env/private")>,
-);
-
 const getSourcePackageList = vi.hoisted(() => vi.fn());
 vi.mock("#lib/server/launchpad/client.js", () => ({
   launchpadClient: { archive: { distribution: { getSourcePackageList } } },
@@ -75,10 +67,10 @@ describe("package listing query", () => {
         query: {
           name: "firefox",
           exact_match: "true",
-          distro_series: "https://lp.example/api/devel/ubuntu/noble",
+          distro_series: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/noble`,
           pocket: "Updates",
-          maintained_by: "https://lp.example/api/devel/~ubuntu-mozillateam",
-          signed_by: "https://lp.example/api/devel/~userl",
+          maintained_by: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~ubuntu-mozillateam`,
+          signed_by: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~userl`,
           ubuntu_change: "true",
           status: JSON.stringify([
             "Pending",
@@ -167,9 +159,9 @@ describe("package listing query", () => {
       signer: "xx",
     });
     expectQuery({
-      distro_series: "https://lp.example/api/devel/ubuntu/xx",
-      maintained_by: "https://lp.example/api/devel/~xx",
-      signed_by: "https://lp.example/api/devel/~xx",
+      distro_series: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/xx`,
+      maintained_by: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~xx`,
+      signed_by: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~xx`,
     });
   });
 
@@ -194,10 +186,10 @@ describe("package listing query", () => {
     await getSourcePackages({ ...listArgs, ...filters });
     expectQuery({
       maintained_by: filters.maintainer
-        ? `https://lp.example/api/devel/~${filters.maintainer}`
+        ? `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~${filters.maintainer}`
         : undefined,
       signed_by: filters.signer
-        ? `https://lp.example/api/devel/~${filters.signer}`
+        ? `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/~${filters.signer}`
         : undefined,
     });
   });

@@ -1,18 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { launchpadApiBaseUrl, launchpadUrl } from "./launchpadUrl.js";
-
-// TODO: Reduce repeated env mocks (https://warthogs.atlassian.net/browse/LP-5132)
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      MAIN_LAUNCHPAD_BASE_HOST: "https://launchpad.invalid",
-    }) satisfies Partial<typeof import("$app/env/private")>,
-);
+import { MAIN_LAUNCHPAD_BASE_HOST } from "$app/env/private";
 
 describe("launchpadApiBaseUrl", () => {
   it("points at the API root of the configured host", () => {
-    expect(launchpadApiBaseUrl).toBe("https://launchpad.invalid/api/devel/");
+    expect(launchpadApiBaseUrl).toBe(`${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/`);
   });
 });
 
@@ -24,7 +16,7 @@ describe("launchpadUrl", () => {
     [["~", "a/b c"], "~a%2Fb%20c"],
   ])("links %j under the configured API root", async (segments, path) => {
     expect(launchpadUrl(...segments)).toBe(
-      `https://launchpad.invalid/api/devel/${path}`,
+      `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/${path}`,
     );
   });
 

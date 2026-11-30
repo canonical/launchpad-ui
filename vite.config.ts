@@ -4,7 +4,7 @@ import { vitePreprocess } from "@sveltejs/vite-plugin-svelte";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     sveltekit({
       // Consult https://svelte.dev/docs/kit/integrations
@@ -13,6 +13,7 @@ export default defineConfig({
       compilerOptions: { experimental: { async: true } },
       adapter: adapter(),
       experimental: { remoteFunctions: true },
+      env: { dir: mode === "test" ? "test" : "" },
     }),
   ],
   build: {
@@ -61,4 +62,4 @@ export default defineConfig({
       },
     ],
   },
-});
+}));
