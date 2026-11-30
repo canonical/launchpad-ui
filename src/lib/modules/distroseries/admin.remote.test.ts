@@ -57,7 +57,7 @@ describe("getSeriesAdminLinks returns links to the series admin pages", () => {
     });
   });
 
-  it("Returns {} for members of other teams, including distribution owners", async () => {
+  it("Returns no links for members of other teams, including distribution owners", async () => {
     getCurrentUserTeams.mockResolvedValue(
       new Set(["techboard", "ubuntu-release"]),
     );
@@ -68,7 +68,7 @@ describe("getSeriesAdminLinks returns links to the series admin pages", () => {
     });
   });
 
-  it("Returns {} for visitors who aren't logged in", async () => {
+  it("Returns no links for visitors who aren't logged in", async () => {
     await expect(getSeriesAdminLinks(series)).resolves.toEqual({
       changeDetails: undefined,
       administer: undefined,
