@@ -23,8 +23,6 @@ export const getMe = query(async () =>
 );
 
 export const getDatabase = query(async (): Promise<ConnectionResponse> => {
-  // TODO: Remove once the connection string is required (https://warthogs.atlassian.net/browse/LP-5243)
-  if (!sql) return { status: "Not configured", text: "", isError: false };
   try {
     const [row] = await sql<{ database: string; majorVersion: number }[]>`
       select current_database() as database,

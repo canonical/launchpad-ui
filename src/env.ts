@@ -35,8 +35,10 @@ export const variables = defineEnvVars({
       "Skip TLS certificate verification when contacting the main Launchpad service",
   },
   POSTGRESQL_DB_CONNECT_STRING: {
-    // TODO: Make required once the DBaaS is provisioned everywhere (https://warthogs.atlassian.net/browse/LP-5243)
-    schema: v.optional(v.pipe(v.string(), v.nonEmpty())),
+    schema: requiredAtRuntime(
+      v.pipe(v.string(), v.nonEmpty()),
+      "postgresql://build.invalid/build",
+    ),
     description:
       "PostgreSQL connection string, injected by the charm's postgresql integration",
   },

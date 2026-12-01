@@ -78,6 +78,9 @@ juju deploy ./launchpad-ui_<arch>.charm launchpad-ui \
 
 > The image resource name comes from the go-framework extension. Confirm it with
 > `charmcraft expand-extensions` (look under `resources:`) if `app-image` is rejected.
+>
+> `launchpad-ui` stays `blocked` (`missing integrations: postgresql`) until you
+> integrate a database (see [PostgreSQL](#postgresql)).
 
 ## 5. Expose via traefik-k8s
 
@@ -124,7 +127,7 @@ juju refresh launchpad-ui \
 
 ## PostgreSQL
 
-The `postgresql` integration is optional: without it the app runs without a database. When integrated, paas-charm injects `POSTGRESQL_DB_CONNECT_STRING`.
+The `postgresql` integration is required: without it the charm blocks until integrated. When integrated, paas-charm injects `POSTGRESQL_DB_CONNECT_STRING`.
 
 ### Direct `postgresql-k8s`
 

@@ -90,8 +90,8 @@ describe("Environment variables", () => {
   describe("POSTGRESQL_DB_CONNECT_STRING", () => {
     const { schema } = variables.POSTGRESQL_DB_CONNECT_STRING;
 
-    it("stays unset when no database is integrated", () => {
-      expect(parse(schema, undefined)).toBeUndefined();
+    it("is required when the app runs", () => {
+      expect(isRejected(schema, undefined)).toBe(true);
     });
 
     it("rejects an empty string", () => {
