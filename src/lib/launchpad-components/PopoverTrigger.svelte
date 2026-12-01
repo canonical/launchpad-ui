@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  // TODO(DAL): Export PopoverTriggerProps
+  // TODO(DAL): Export PopoverTriggerProps and use them here (https://warthogs.atlassian.net/browse/LP-5300)
   type PopoverTriggerProps =
     ComponentProps<typeof Popover>["trigger"] extends Snippet<
       [infer T, ...unknown[]]
@@ -72,7 +72,7 @@
         /*
           Currently "more filters" button (containing only an icon) is misaligned with other triggers, due to being smaller than expected.
 
-          FIXME(DAL): Fix in DAL and remove this override
+          FIXME(DAL): Fix in DAL and remove this override (https://warthogs.atlassian.net/browse/LP-5019)
         */
         min-block-size: 1lh;
       }
