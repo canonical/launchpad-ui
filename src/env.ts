@@ -1,13 +1,22 @@
 import { defineEnvVars } from "@sveltejs/kit/env";
 import * as v from "valibot";
+import { building } from "$app/env";
+
+const BUILD_PLACEHOLDER_URL = "https://build.invalid";
 
 export const variables = defineEnvVars({
   MAIN_LAUNCHPAD_BASE_HOST: {
-    schema: v.optional(v.pipe(v.string(), v.url()), "https://launchpad.net"),
+    schema: requiredAtRuntime(
+      v.pipe(v.string(), v.url()),
+      BUILD_PLACEHOLDER_URL,
+    ),
     description: "Base host used to reach the main Launchpad service",
   },
   MAIN_LAUNCHPAD_COOKIE_NAME: {
-    schema: v.optional(v.pipe(v.string(), v.nonEmpty()), "lp"),
+    schema: requiredAtRuntime(
+      v.pipe(v.string(), v.nonEmpty()),
+      "build-placeholder",
+    ),
     description: "Session cookie name used with the main Launchpad service",
   },
   MAIN_LAUNCHPAD_IP_ADDRESS: {
@@ -15,9 +24,12 @@ export const variables = defineEnvVars({
     description: "Optional IP address override for the main Launchpad service",
   },
   MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: {
-    schema: v.pipe(
-      v.optional(v.picklist(["true", "false"]), "false"),
-      v.transform((value) => value === "true"),
+    schema: requiredAtRuntime(
+      v.pipe(
+        v.picklist(["true", "false"]),
+        v.transform((value) => value === "true"),
+      ),
+      "false",
     ),
     description:
       "Skip TLS certificate verification when contacting the main Launchpad service",
@@ -38,3 +50,17 @@ export const variables = defineEnvVars({
     description: "URL used to fetch Test Observer image artifacts",
   },
 });
+
+/**
+ * The build analyses the app without the deployment's environment, so it gets a
+ * placeholder that passes the schema. Values are only enforced when the app starts.
+ *
+ * Do not use with `static: true`: static values are resolved and inlined at build
+ * time, so the placeholder would ship in the bundle.
+ */
+function requiredAtRuntime<TSchema extends v.GenericSchema<string, unknown>>(
+  schema: TSchema,
+  buildPlaceholder: v.InferInput<TSchema>,
+) {
+  return building ? v.optional(schema, buildPlaceholder) : schema;
+}

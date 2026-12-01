@@ -8,6 +8,7 @@ import {
   seriesOverview,
 } from "./series.fixtures.js";
 import { getSeriesGroups, getSeriesOverview } from "./series.remote.js";
+import { MAIN_LAUNCHPAD_BASE_HOST } from "$app/env/private";
 
 vi.mock("$app/server", () => ({
   query: (schema: v.GenericSchema, handler: (args: unknown) => unknown) =>
@@ -15,22 +16,6 @@ vi.mock("$app/server", () => ({
       __: { type: "query" },
     }),
 }));
-
-// TODO: Reduce repeated env mocks (https://warthogs.atlassian.net/browse/LP-5132)
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      MAIN_LAUNCHPAD_BASE_HOST: "https://lp.example",
-      MAIN_LAUNCHPAD_COOKIE_NAME: "lp",
-      MAIN_LAUNCHPAD_IP_ADDRESS: undefined,
-      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: false,
-      POSTGRESQL_DB_CONNECT_STRING: undefined,
-      DATABASE_SSL_MODE: "disable",
-      TEST_OBSERVER_IMAGE_ARTIFACTS_URL:
-        "https://observer.example/v1/artefacts?family=image",
-    }) satisfies typeof import("$app/env/private"),
-);
 
 const fetchMock = vi.hoisted(() => {
   const fetchMock = vi.fn<(request: Request) => Promise<Response>>();
@@ -76,8 +61,8 @@ describe("series overview query", () => {
       ([request]: [Request]) => new URL(request.url),
     );
     expect(urls.map((url) => url.origin + url.pathname)).toEqual([
-      "https://lp.example/api/devel/ubuntu/resolute",
-      "https://lp.example/api/devel/ubuntu/resolute",
+      `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/resolute`,
+      `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/resolute`,
     ]);
     expect(urls[0].search).toBe("");
     expect(Object.fromEntries(urls[1].searchParams)).toEqual({
@@ -231,8 +216,7 @@ describe("series overview query", () => {
         },
         ...activeSeriesMilestones.entries,
       ],
-      next_collection_link:
-        "https://lp.example/api/devel/ubuntu/resolute?ws.start=3",
+      next_collection_link: `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/resolute?ws.start=3`,
     });
 
     const result = await getSeriesOverview({
@@ -326,7 +310,7 @@ describe("series groups query", () => {
       seriesGroups,
     );
     expect(fetchMock.mock.calls.map(([request]) => request.url)).toEqual([
-      "https://lp.example/api/devel/ubuntu/series",
+      `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel/ubuntu/series`,
     ]);
   });
 

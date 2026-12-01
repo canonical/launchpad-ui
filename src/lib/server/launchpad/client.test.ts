@@ -4,34 +4,14 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { createServer as createHttpsServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { createSecureContext } from "node:tls";
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { mockEnv } from "../../../../test/env.js";
 import {
   launchpadTestCertificate,
   launchpadTestKey,
 } from "../../../../test/launchpad-tls.fixtures.js";
 
-type Env = typeof import("$app/env/private");
-
-const mockEnv = vi.hoisted((): { -readonly [K in keyof Env]: Env[K] } => ({
-  MAIN_LAUNCHPAD_BASE_HOST: "https://launchpad.invalid",
-  MAIN_LAUNCHPAD_COOKIE_NAME: "lp",
-  MAIN_LAUNCHPAD_IP_ADDRESS: undefined,
-  MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: false,
-  POSTGRESQL_DB_CONNECT_STRING: undefined,
-  DATABASE_SSL_MODE: "disable",
-  TEST_OBSERVER_IMAGE_ARTIFACTS_URL:
-    "https://observer.example/v1/artefacts?family=image",
-}));
-// TODO: Reduce repeated env mocks (https://warthogs.atlassian.net/browse/LP-5132)
-vi.mock("$app/env/private", () => mockEnv);
+const LOGICAL_HOST = "launchpad.invalid";
 
 const tlsOptions = {
   key: launchpadTestKey,
@@ -92,11 +72,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  vi.resetModules();
   serverNames.length = 0;
-  mockEnv.MAIN_LAUNCHPAD_BASE_HOST = "https://launchpad.invalid";
-  mockEnv.MAIN_LAUNCHPAD_IP_ADDRESS = privateAddress;
-  mockEnv.MAIN_LAUNCHPAD_SKIP_TLS_VERIFY = true;
 });
 
 afterAll(async () => {
@@ -110,6 +86,11 @@ afterAll(async () => {
 
 describe("Launchpad client transport configuration", () => {
   it("routes to the private server with the logical hostname, SNI and per-request cookies", async () => {
+    mockEnv({
+      MAIN_LAUNCHPAD_BASE_HOST: `https://${LOGICAL_HOST}`,
+      MAIN_LAUNCHPAD_IP_ADDRESS: privateAddress,
+      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: true,
+    });
     const { launchpadClient } = await import("./client.js");
     const results = await Promise.all(
       ["first-user", "second-user", undefined].map((user) =>
@@ -126,26 +107,35 @@ describe("Launchpad client transport configuration", () => {
         (cookie) =>
           expect.objectContaining({
             backend: "launchpad",
-            host: "launchpad.invalid",
+            host: LOGICAL_HOST,
             path: "/api/devel/ubuntu",
             cookie,
           }),
       ),
     );
-    expect(serverNames).toContain("launchpad.invalid");
+    expect(serverNames).toContain(LOGICAL_HOST);
   });
 
   it("verifies the private server's certificate when verification is enabled", async () => {
-    mockEnv.MAIN_LAUNCHPAD_SKIP_TLS_VERIFY = false;
+    mockEnv({
+      MAIN_LAUNCHPAD_IP_ADDRESS: privateAddress,
+      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: false,
+    });
     const { launchpadClient } = await import("./client.js");
     await expect(
-      launchpadClient.distribution.get({ path: { distribution: "ubuntu" } }),
+      launchpadClient.distribution.get({
+        path: { distribution: "ubuntu" },
+      }),
     ).rejects.toMatchObject({
       cause: { code: "DEPTH_ZERO_SELF_SIGNED_CERT" },
     });
   });
 
   it("does not reroute other origins reached through a redirect", async () => {
+    mockEnv({
+      MAIN_LAUNCHPAD_IP_ADDRESS: privateAddress,
+      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: true,
+    });
     const { launchpadClient } = await import("./client.js");
     const { data } = await launchpadClient.project.get({
       path: { project: "external" },
@@ -157,6 +147,10 @@ describe("Launchpad client transport configuration", () => {
   });
 
   it("does not disable certificate verification for a redirect to another origin", async () => {
+    mockEnv({
+      MAIN_LAUNCHPAD_IP_ADDRESS: privateAddress,
+      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: true,
+    });
     const { launchpadClient } = await import("./client.js");
     await expect(
       launchpadClient.project.get({ path: { project: "external-tls" } }),
@@ -166,15 +160,17 @@ describe("Launchpad client transport configuration", () => {
   });
 
   it("honors the internal address's protocol and port without changing the logical Host", async () => {
-    mockEnv.MAIN_LAUNCHPAD_IP_ADDRESS = otherAddress;
-    mockEnv.MAIN_LAUNCHPAD_SKIP_TLS_VERIFY = false;
+    mockEnv({
+      MAIN_LAUNCHPAD_BASE_HOST: `https://${LOGICAL_HOST}`,
+      MAIN_LAUNCHPAD_IP_ADDRESS: otherAddress,
+    });
     const { launchpadClient } = await import("./client.js");
     const { data } = await launchpadClient.distribution.get({
       path: { distribution: "ubuntu" },
     });
     expect(data).toMatchObject({
       backend: "other",
-      host: "launchpad.invalid",
+      host: LOGICAL_HOST,
       path: "/api/devel/ubuntu",
     });
   });

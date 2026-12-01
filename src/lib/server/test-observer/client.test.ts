@@ -1,18 +1,7 @@
 import * as v from "valibot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ImageArtifact } from "./types.js";
-
-const IMAGE_ARTIFACTS_URL =
-  "https://observer.example/v1/artefacts?family=image";
-
-// TODO: Reduce repeated env mocks (https://warthogs.atlassian.net/browse/LP-5132)
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      TEST_OBSERVER_IMAGE_ARTIFACTS_URL: IMAGE_ARTIFACTS_URL,
-    }) satisfies Partial<typeof import("$app/env/private")>,
-);
+import { TEST_OBSERVER_IMAGE_ARTIFACTS_URL } from "$app/env/private";
 
 const imageArtifact: ImageArtifact = {
   id: 1,
@@ -54,9 +43,12 @@ describe("getImageArtifacts", () => {
     );
 
     await expect(client.getImageArtifacts()).resolves.toEqual([imageArtifact]);
-    expect(fetcher).toHaveBeenCalledExactlyOnceWith(IMAGE_ARTIFACTS_URL, {
-      headers: { accept: "application/json" },
-    });
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith(
+      TEST_OBSERVER_IMAGE_ARTIFACTS_URL,
+      {
+        headers: { accept: "application/json" },
+      },
+    );
   });
 
   it("rejects data that does not match the artifact schema", async () => {
@@ -118,7 +110,7 @@ describe("getImageArtifacts", () => {
     await expect(client.getImageArtifacts()).rejects.toMatchObject({
       name: "TestObserverApiError",
       status: 503,
-      message: `Test Observer request to ${IMAGE_ARTIFACTS_URL} failed with status 503`,
+      message: `Test Observer request to ${TEST_OBSERVER_IMAGE_ARTIFACTS_URL} failed with status 503`,
     });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });

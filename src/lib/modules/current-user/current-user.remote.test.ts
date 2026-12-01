@@ -1,5 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getCurrentUser, getCurrentUserTeams } from "./current-user.remote.js";
+import {
+  MAIN_LAUNCHPAD_BASE_HOST,
+  MAIN_LAUNCHPAD_COOKIE_NAME,
+} from "$app/env/private";
 
 const session = vi.hoisted(() => ({ cookie: undefined as string | undefined }));
 
@@ -8,23 +12,11 @@ vi.mock("$app/server", () => ({
     Object.assign(async () => handler(), { __: { type: "query" } }),
   getRequestEvent: () => ({
     cookies: {
-      get: (name: string) => (name === "lp" ? session.cookie : undefined),
+      get: (name: string) =>
+        name === MAIN_LAUNCHPAD_COOKIE_NAME ? session.cookie : undefined,
     },
   }),
 }));
-
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      MAIN_LAUNCHPAD_BASE_HOST: "https://lp.example",
-      MAIN_LAUNCHPAD_COOKIE_NAME: "lp",
-      MAIN_LAUNCHPAD_IP_ADDRESS: undefined,
-      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: false,
-      TEST_OBSERVER_IMAGE_ARTIFACTS_URL:
-        "https://observer.example/v1/artefacts?family=image",
-    }) satisfies typeof import("$app/env/private"),
-);
 
 const fetchMock = vi.hoisted(() => {
   const fetchMock = vi.fn<(request: Request) => Promise<Response>>();
@@ -32,7 +24,7 @@ const fetchMock = vi.hoisted(() => {
   return fetchMock;
 });
 
-const API = "https://lp.example/api/devel";
+const API = `${MAIN_LAUNCHPAD_BASE_HOST}/api/devel`;
 const ME = `${API}/people/+me`;
 const FIRST_TEAMS_PAGE = `${API}/people/+me/super_teams?ws.size=300`;
 const SECOND_TEAMS_PAGE = `${API}/~rosie/super_teams?ws.size=300&memo=300&ws.start=300`;
@@ -72,7 +64,9 @@ describe("getCurrentUser tells who is logged in to Launchpad", () => {
       display_name: "Rosie Example",
       web_link: "https://lp.example/~rosie",
     });
-    expect(sentRequests()).toEqual([[ME, "lp=session-token"]]);
+    expect(sentRequests()).toEqual([
+      [ME, `${MAIN_LAUNCHPAD_COOKIE_NAME}=session-token`],
+    ]);
   });
 
   it("Treats a session Launchpad rejects as logged out without logging an error", async () => {
@@ -107,8 +101,8 @@ describe("getCurrentUserTeams lists the teams the logged-in user belongs to, dir
       new Set(["ubuntu-dev", "admins"]),
     );
     expect(sentRequests()).toEqual([
-      [FIRST_TEAMS_PAGE, "lp=session-token"],
-      [SECOND_TEAMS_PAGE, "lp=session-token"],
+      [FIRST_TEAMS_PAGE, `${MAIN_LAUNCHPAD_COOKIE_NAME}=session-token`],
+      [SECOND_TEAMS_PAGE, `${MAIN_LAUNCHPAD_COOKIE_NAME}=session-token`],
     ]);
   });
 
