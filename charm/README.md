@@ -131,7 +131,7 @@ The `postgresql` integration is optional: without it the app runs without a data
 `postgresql-k8s` without a TLS integration offers no TLS, so disable it on the app side:
 
 ```bash
-juju deploy postgresql-k8s --channel 14/stable --trust
+juju deploy postgresql-k8s --channel 16/stable --trust
 juju config launchpad-ui database-ssl-mode=disable
 juju integrate launchpad-ui postgresql-k8s
 ```
@@ -144,7 +144,7 @@ PS7 deployments connect through `pgbouncer-k8s` with a certificate from `self-si
 
 ```bash
 juju remove-relation launchpad-ui postgresql-k8s
-juju deploy self-signed-certificates --channel latest/stable --revision 264
+juju deploy self-signed-certificates --channel 1/stable --revision 727 --base ubuntu@24.04
 juju deploy pgbouncer-k8s --channel 1/stable --revision 593 --trust
 juju integrate pgbouncer-k8s:certificates self-signed-certificates:certificates
 juju integrate pgbouncer-k8s:backend-database postgresql-k8s
