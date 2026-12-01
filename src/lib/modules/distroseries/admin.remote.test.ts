@@ -1,6 +1,7 @@
 import * as v from "valibot";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getSeriesAdminLinks } from "./admin.remote.js";
+import { MAIN_LAUNCHPAD_BASE_HOST } from "$app/env/private";
 
 const { getCurrentUserTeams } = vi.hoisted(() => ({
   getCurrentUserTeams: vi.fn<() => Promise<Set<string>>>(),
@@ -17,21 +18,8 @@ vi.mock("$app/server", () => ({
     }),
 }));
 
-vi.mock(
-  "$app/env/private",
-  () =>
-    ({
-      MAIN_LAUNCHPAD_BASE_HOST: "https://lp.example",
-      MAIN_LAUNCHPAD_COOKIE_NAME: "lp",
-      MAIN_LAUNCHPAD_IP_ADDRESS: undefined,
-      MAIN_LAUNCHPAD_SKIP_TLS_VERIFY: false,
-      TEST_OBSERVER_IMAGE_ARTIFACTS_URL:
-        "https://observer.example/v1/artefacts?family=image",
-    }) satisfies typeof import("$app/env/private"),
-);
-
-const EDIT_PAGE = "https://lp.example/ubuntu/resolute/+edit";
-const ADMIN_PAGE = "https://lp.example/ubuntu/resolute/+admin";
+const EDIT_PAGE = `${MAIN_LAUNCHPAD_BASE_HOST}/ubuntu/resolute/+edit`;
+const ADMIN_PAGE = `${MAIN_LAUNCHPAD_BASE_HOST}/ubuntu/resolute/+admin`;
 const series = { distro: "ubuntu", series: "resolute" };
 
 beforeEach(() => {
