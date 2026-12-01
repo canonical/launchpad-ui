@@ -48,7 +48,10 @@ export const variables = defineEnvVars({
       "PostgreSQL TLS mode: disable, or require (encrypt without verifying the certificate)",
   },
   TEST_OBSERVER_IMAGE_ARTIFACTS_URL: {
-    schema: v.optional(v.pipe(v.string(), v.url())),
+    schema: requiredAtRuntime(
+      v.pipe(v.string(), v.url()),
+      BUILD_PLACEHOLDER_URL,
+    ),
     description: "URL used to fetch Test Observer image artifacts",
   },
 });
