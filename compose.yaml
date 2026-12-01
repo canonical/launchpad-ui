@@ -1,7 +1,7 @@
 services:
   postgres:
     # Matches the major version of the IS-managed PostgreSQL (DBaaS).
-    image: postgres:14
+    image: postgres:16
     environment:
       POSTGRES_USER: launchpad-ui
       POSTGRES_PASSWORD: password
