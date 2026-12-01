@@ -242,7 +242,6 @@ During pointer dragging, the snippet is also rendered in an inert fixed-position
       transition-duration: var(--reorderable-list-animation-duration);
       transition-timing-function: var(--ds-transition-timing-ease-out);
 
-      /* TODO: Shadow design tokens */
       /* stylelint-disable function-disallowed-list -- legacy */
       --grabbed-shadow:
         0 1px 2px rgba(0, 0, 0, 0.15), 0 8px 20px rgba(0, 0, 0, 0.2);
@@ -254,7 +253,7 @@ During pointer dragging, the snippet is also rendered in an inert fixed-position
       }
 
       &[data-dragging="drop-indicator"] {
-        /* TODO(@Enzo): Confirm opacity values/tokens */
+        /* TODO: Use an opacity design token from DAL (https://warthogs.atlassian.net/browse/LP-5299) */
         opacity: 0.3;
       }
 
@@ -297,7 +296,7 @@ During pointer dragging, the snippet is also rendered in an inert fixed-position
         }
 
         &[data-dragmode="drop-indicator"] {
-          /* TODO(@Enzo): Confirm opacity values/tokens */
+          /* TODO: Use an opacity design token from DAL (https://warthogs.atlassian.net/browse/LP-5299) */
           opacity: 0.7;
 
           > :global(*) {

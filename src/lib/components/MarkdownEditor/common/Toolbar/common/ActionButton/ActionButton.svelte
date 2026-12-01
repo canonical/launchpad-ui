@@ -68,6 +68,6 @@
       {/snippet}
     </Button>
   {/snippet}
-  <!-- TODO:  extract the shortcut label into a separate component (waiting for Enzo's design) -->
+  <!-- TODO: Use <Kbd /> component (https://warthogs.atlassian.net/browse/LP-5298) -->
   {`${label}${shortcut ? ` (${shortcut.toHumanReadable()})` : ""}`}
 </Tooltip>
