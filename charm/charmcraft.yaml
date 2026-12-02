@@ -82,8 +82,7 @@ config:
 requires:
   postgresql:
     interface: postgresql_client
-    # TODO: Set to false once every environment is integrated with the DBaaS (https://warthogs.atlassian.net/browse/LP-5243)
-    optional: true
+    optional: false
     limit: 1
 
 # Uncomment integrations used by your application

@@ -90,8 +90,8 @@ describe("Environment variables", () => {
   describe("POSTGRESQL_DB_CONNECT_STRING", () => {
     const { schema } = variables.POSTGRESQL_DB_CONNECT_STRING;
 
-    it("stays unset when no database is integrated", () => {
-      expect(parse(schema, undefined)).toBeUndefined();
+    it("is required when the app runs", () => {
+      expect(isRejected(schema, undefined)).toBe(true);
     });
 
     it("rejects an empty string", () => {
@@ -126,8 +126,17 @@ describe("Environment variables", () => {
   describe("TEST_OBSERVER_IMAGE_ARTIFACTS_URL", () => {
     const { schema } = variables.TEST_OBSERVER_IMAGE_ARTIFACTS_URL;
 
-    it("remains undefined when unset", () => {
-      expect(parse(schema, undefined)).toBeUndefined();
+    it("is required when the app runs", () => {
+      expect(isRejected(schema, undefined)).toBe(true);
+    });
+
+    it("rejects an empty string", () => {
+      expect(isRejected(schema, "")).toBe(true);
+    });
+
+    it("accepts a configured URL", () => {
+      const url = "https://tests-api.ubuntu.com/v1/artefacts?family=image";
+      expect(parse(schema, url)).toBe(url);
     });
 
     it("rejects an invalid URL", () => {
