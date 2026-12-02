@@ -1,11 +1,2 @@
 export { default as BookmarkIcon } from "./BookmarkIcon.svelte";
-export { default as CollapseIcon } from "./CollapseIcon.svelte";
-export { default as ColorPaletteIcon } from "./ColorPaletteIcon.svelte";
-export { default as ConflictIcon } from "./ConflictIcon.svelte";
-export { default as CreditCardIcon } from "./CreditCardIcon.svelte";
-export { default as ExpandIcon } from "./ExpandIcon.svelte";
-export { default as HalfscreenBarIcon } from "./HalfscreenBarIcon.svelte";
 export { default as LoadingStepsIcon } from "./LoadingStepsIcon.svelte";
-export { default as MaximiseBarIcon } from "./MaximiseBarIcon.svelte";
-export { default as MinimiseBarIcon } from "./MinimiseBarIcon.svelte";
-export { default as TopicIcon } from "./TopicIcon.svelte";
