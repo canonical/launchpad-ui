@@ -2,20 +2,17 @@
   import { Popover, SideNavigation } from "@canonical/svelte-ds-app-launchpad";
   import {
     CommentsIcon,
-    DesktopIcon,
+    DarkThemeIcon,
     DisconnectedIcon,
     HomeIcon,
     IconsOptimizationProvider,
+    LightThemeIcon,
     LogOutIcon,
     SearchIcon,
+    SystemThemeIcon,
     UserIcon,
   } from "@canonical/svelte-icons";
   import type { Component, Snippet } from "svelte";
-  import {
-    ColorPaletteIcon,
-    MoonIcon,
-    SunIcon,
-  } from "#lib/components/icons/index.js";
   import {
     ContextualMenuContent,
     ShortcutsHelpSidePanel,
@@ -46,9 +43,9 @@
   let { children }: { children: Snippet } = $props();
 
   const themesDisplay: Record<Theme, { Icon: Component; label: string }> = {
-    light: { Icon: SunIcon, label: "Light" },
-    dark: { Icon: MoonIcon, label: "Dark" },
-    system: { Icon: DesktopIcon, label: "Follow system" },
+    light: { Icon: LightThemeIcon, label: "Light" },
+    dark: { Icon: DarkThemeIcon, label: "Dark" },
+    system: { Icon: SystemThemeIcon, label: "Follow system" },
   };
 
   const clientSideSetTheme = async (theme: Theme) => {
@@ -179,7 +176,7 @@
             {#snippet trigger(triggerProps)}
               <SideNavigation.NavigationItem {...triggerProps}>
                 {#snippet icon()}
-                  <ColorPaletteIcon />
+                  <SystemThemeIcon />
                 {/snippet}
                 Theme:
                 <span style="text-transform: capitalize;"
