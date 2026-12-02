@@ -1,18 +1,19 @@
 <!-- @canonical/generator-ds 0.10.0-experimental.3 -->
 
 <script lang="ts">
-  import { HelpIcon, LinkIcon } from "@canonical/svelte-icons";
-  import ShortcutsHelpSidePanel from "#lib/components/ShortcutsHelpSidePanel/ShortcutsHelpSidePanel.svelte";
   import {
     BoldIcon,
-    BulletedListIcon,
-    CodeTagIcon,
+    DevtoolsIcon,
     HeadingIcon,
+    HelpIcon,
     ItalicIcon,
+    LinkIcon,
     NumberedListIcon,
     QuoteIcon,
+    SwitcherEnvironmentsIcon,
     TaskListIcon,
-  } from "#lib/components/icons/index.js";
+  } from "@canonical/svelte-icons";
+  import ShortcutsHelpSidePanel from "#lib/components/ShortcutsHelpSidePanel/ShortcutsHelpSidePanel.svelte";
   import { Shortcut, useShortcuts } from "#lib/shortcuts/index.js";
   import { getMarkdownEditorContext } from "../../../../context.js";
   import { ActionButton } from "../ActionButton";
@@ -110,7 +111,7 @@
     shortcut={defaultActions.code.shortcut}
     label="Add code"
   >
-    <CodeTagIcon />
+    <DevtoolsIcon />
   </ActionButton>
   <ActionButton
     onclick={() => defaultActions.insertLink.action()}
@@ -124,7 +125,7 @@
     shortcut={defaultActions.unorderedList.shortcut}
     label="Add bullet list"
   >
-    <BulletedListIcon />
+    <SwitcherEnvironmentsIcon />
   </ActionButton>
   <ActionButton
     onclick={() => defaultActions.numberedList.action()}

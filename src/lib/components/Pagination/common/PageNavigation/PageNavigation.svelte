@@ -2,11 +2,12 @@
 
 <script lang="ts">
   import { ButtonPrimitive } from "@canonical/svelte-ds-app-launchpad/internal";
-  import { ChevronLeftIcon, ChevronRightIcon } from "@canonical/svelte-icons";
   import {
+    ChevronLeftIcon,
+    ChevronRightIcon,
     SkipToEndIcon,
     SkipToStartIcon,
-  } from "#lib/components/icons/index.js";
+  } from "@canonical/svelte-icons";
   import { getPaginationContext } from "../../context.js";
   import type { PageNavigationProps } from "./types.js";
   import "./styles.css";

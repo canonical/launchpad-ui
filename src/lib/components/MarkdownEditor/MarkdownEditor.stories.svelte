@@ -1,6 +1,8 @@
 <script module lang="ts">
   import { Button, Switch } from "@canonical/svelte-ds-app-launchpad";
   import {
+    BranchMergeIcon,
+    BranchMergedIcon,
     ForkIcon,
     HelpIcon,
     RevisionsIcon,
@@ -10,10 +12,6 @@
   import { defineMeta } from "@storybook/addon-svelte-csf";
   import type { Component } from "svelte";
   import { ShortcutsHelpSidePanel } from "#lib/components/ShortcutsHelpSidePanel/index.js";
-  import {
-    BranchMergeIcon,
-    BranchMergedIcon,
-  } from "#lib/components/icons/index.js";
   import { Shortcut, UseShortcuts } from "#lib/shortcuts/index.js";
   import { MarkdownEditor } from "./index.js";
 
