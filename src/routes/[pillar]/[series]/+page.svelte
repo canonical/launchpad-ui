@@ -10,6 +10,7 @@
   import SeriesMilestones from "#lib/modules/distroseries/SeriesMilestones.svelte";
   import SeriesStats from "#lib/modules/distroseries/SeriesStats.svelte";
   import { getSeriesAdminLinks } from "#lib/modules/distroseries/admin.remote.js";
+  import SeriesBugs from "#lib/modules/distroseries/bugs/SeriesBugs.svelte";
   import SeriesImages from "#lib/modules/distroseries/images/SeriesImages.svelte";
   import { getSeriesOverview } from "#lib/modules/distroseries/series.remote.js";
   import type { PageProps } from "./$types.js";
@@ -56,6 +57,7 @@
       </div>
 
       {#if params.pillar === "ubuntu"}
+        <SeriesBugs allBugsHref={links.bugs} />
         <svelte:boundary>
           <SeriesImages pillar={params.pillar} series={params.series} />
           {#snippet failed(error)}
