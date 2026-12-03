@@ -87,7 +87,7 @@
     "markdown-actions": "^1.2.0",
     "postgres": "^4.1.1",
     "undici": "^8.5.0",
-    "valibot": "^1.4.1"
+    "valibot": "^1.4.2"
   },
   "imports": {
     "#lib": "./src/lib/index.js",
