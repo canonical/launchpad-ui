@@ -35,6 +35,7 @@ export const getSeriesOverview = query(
         status: entry.status,
         description: entry.summary,
         links: {
+          bugs: `https://bugs.launchpad.net${seriesPath}`,
           reportBug: `https://bugs.launchpad.net/${distro}/+filebug`,
           askQuestion: `https://answers.launchpad.net/${distro}/+addquestion`,
           translate:

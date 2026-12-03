@@ -86,6 +86,7 @@ export const seriesOverview = {
   description:
     "The Ubuntu release that will be delivered in April 2026, designated 26.04.",
   links: {
+    bugs: "https://bugs.launchpad.net/ubuntu/resolute",
     reportBug: "https://bugs.launchpad.net/ubuntu/+filebug",
     askQuestion: "https://answers.launchpad.net/ubuntu/+addquestion",
     translate: "https://translations.launchpad.net/ubuntu/resolute",
