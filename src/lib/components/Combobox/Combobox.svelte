@@ -63,7 +63,7 @@
       return () => {
         // Deferred, as writing state while an erroring boundary tears down trips the "Batch has scheduled roots" invariant (svelte@5.56.4).
         // Seen in `PersonFilterCombobox`: a failed search swaps `Combobox.Loading` for the boundary's `failed` snippet, unmounting it mid-teardown.
-        // TODO: Check whether newer Svelte versions still hit this; if they do, report it to Svelte and remove the deferral once fixed.
+        // TODO: Check whether newer Svelte versions still hit this; if they do, report it to Svelte and remove the deferral once fixed. (https://warthogs.atlassian.net/browse/LP-5297)
         queueMicrotask(() => {
           loadingCount -= 1;
         });
