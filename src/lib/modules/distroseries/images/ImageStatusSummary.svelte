@@ -28,12 +28,14 @@
 <section aria-labelledby={headingId}>
   <h3 id={headingId}>{heading}</h3>
   <DescriptionList layout="list" class="image-status-summary">
-    <DescriptionList.Item name="Total">
-      {sum}
+    <DescriptionList.Item>
+      <dt>Total</dt>
+      <dd>{sum}</dd>
     </DescriptionList.Item>
     <Meter aria-label={`Total ${noun}`} min="0" max={total} value={sum} />
-    <DescriptionList.Item name={completedLabel}>
-      {completedCount}
+    <DescriptionList.Item>
+      <dt>{completedLabel}</dt>
+      <dd>{completedCount}</dd>
     </DescriptionList.Item>
     <Meter
       aria-label={`${completedLabel} ${noun}`}
@@ -42,8 +44,9 @@
       value={completedCount}
       criticality="success"
     />
-    <DescriptionList.Item name="Failed">
-      {failed}
+    <DescriptionList.Item>
+      <dt>Failed</dt>
+      <dd>{failed}</dd>
     </DescriptionList.Item>
     <Meter
       aria-label={`Failed ${noun}`}
@@ -52,8 +55,9 @@
       value={failed}
       criticality="error"
     />
-    <DescriptionList.Item name="Running">
-      {running}
+    <DescriptionList.Item>
+      <dt>Running</dt>
+      <dd>{running}</dd>
     </DescriptionList.Item>
     <Meter
       aria-label={`Running ${noun}`}

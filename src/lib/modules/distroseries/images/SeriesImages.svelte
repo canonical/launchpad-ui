@@ -112,7 +112,7 @@
   <section class="series-images" aria-labelledby="images-heading">
     <h2 id="images-heading">Ubuntu images</h2>
 
-    <div class="image-counts">
+    <div class="image-summaries">
       <ImageStatusSummary
         heading="Building"
         noun="builds"
@@ -313,7 +313,6 @@
 
     h2 {
       grid-column: 1 / -1;
-      margin-block-end: var(--space-200);
     }
 
     .image-table-wrapper {
@@ -369,7 +368,7 @@
     }
   }
 
-  .image-counts {
+  .image-summaries {
     margin-block-start: var(--space-100);
     grid-column: 1 / -1;
   }
@@ -388,7 +387,7 @@
   }
 
   @media (min-width: 768px) {
-    .image-counts {
+    .image-summaries {
       display: grid;
       grid-template-columns: 2fr 2fr 1fr;
       column-gap: var(--dimension-300);
@@ -396,7 +395,7 @@
   }
 
   @media (min-width: 1280px) {
-    .image-counts {
+    .image-summaries {
       display: block;
       grid-column: span 4;
     }

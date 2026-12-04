@@ -34,7 +34,9 @@ export const getSeriesOverview = query(
         },
         status: entry.status,
         description: entry.summary,
+        // TODO: Derive external links from the environment so cross-links across different deployment environments do not happen (https://warthogs.atlassian.net/browse/LP-5134)
         links: {
+          bugs: `https://bugs.launchpad.net${seriesPath}`,
           reportBug: `https://bugs.launchpad.net/${distro}/+filebug`,
           askQuestion: `https://answers.launchpad.net/${distro}/+addquestion`,
           translate:

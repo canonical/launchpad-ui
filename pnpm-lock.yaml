@@ -15,17 +15,17 @@ importers:
         specifier: ^0.0.1
         version: 0.0.1
       '@canonical/styles':
-        specifier: ^0.44.0
-        version: 0.44.0(@canonical/ds-assets@0.44.0)
+        specifier: ^0.48.0
+        version: 0.48.0(@canonical/ds-assets@0.48.0)
       '@canonical/superhref':
         specifier: ^0.1.0
         version: 0.1.0
       '@canonical/svelte-ds-app':
-        specifier: ^0.44.0
-        version: 0.44.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^0.48.0
+        version: 0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@canonical/svelte-ds-app-launchpad':
-        specifier: ^0.44.1
-        version: 0.44.1(@canonical/ds-assets@0.44.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+        specifier: ^0.48.0
+        version: 0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@canonical/svelte-icons':
         specifier: ^0.2.0
         version: 0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -205,18 +205,18 @@ packages:
     resolution: {integrity: sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==}
     hasBin: true
 
-  '@canonical/design-tokens@0.43.0':
-    resolution: {integrity: sha512-mTzlUV9L1v0cc+6STx2rQwopztzbx9bxTVLDCzpkOKqjtFCS5363NcM6AEuWGBQq58mFQC1PtqvDlNIlv6U2WA==}
+  '@canonical/design-tokens@0.46.0':
+    resolution: {integrity: sha512-by9VzIMueho/YRFnf5VHQsONZEeZR8bTSt/KuVROlJPu1KpJMa4aHXPck1KGRKwe8KQkDfR5gldljsas6n/ELw==}
     engines: {bun: '>=1.3', node: '>=22'}
 
-  '@canonical/ds-assets@0.44.0':
-    resolution: {integrity: sha512-6VgHTeNP1L0HEfpXZIgFEt7cFvvMeaHYjKH0vftGNkULiaVwD/cX3hcmIljbASSk86wYcWdPWwDGJcmxQFPxlg==}
+  '@canonical/ds-assets@0.48.0':
+    resolution: {integrity: sha512-QtPzJdRrS8qcG0hKgP8O8VIcPkUgQtAbt4ILmFQFVx3FeKmnDwrTnykW5UJTc2qJ05iMI8R7k9uyzoa1I/Sf2w==}
 
-  '@canonical/ds-types@0.44.0':
-    resolution: {integrity: sha512-eweJwNsamvfAQw/aRTOMJ6p2IdqrLfjB//5HAyFvRrx3BOFx80kAY8E+ItwgBHvErX4weQfOvpIYOh42N/2KyA==}
+  '@canonical/ds-types@0.48.0':
+    resolution: {integrity: sha512-H96yllTZMuoOHgnOmtYWKl+Em5nSQyAuRO+hz7SPTxXYdJILdeJylp+Va+WiOYbBmWuj1i37F8b5ooT6bGW6rQ==}
 
-  '@canonical/ds-utils@0.44.0':
-    resolution: {integrity: sha512-dPUCO9hG4nwiy4kq4cx5x6RXSNYfRtHoYUniExMZscFCpfq88juzYL7uMoWhS0mUwDtAlPK0safoEeH7c2cddw==}
+  '@canonical/ds-utils@0.48.0':
+    resolution: {integrity: sha512-lwUM4R8u1BGZYadfynSJKMyYUdwIATcbogpZ6LOSDIsqVQRVAI+G93Mm7do3Ld/By5zrwRRQtKornWcNY9WcNA==}
 
   '@canonical/launchpad-client@0.0.1':
     resolution: {integrity: sha512-GoZWpEp5nin0yrB/zHM9rsYMlD8CewjwITveu3KriGEquxfxgPfRjooFo0kCkmAZ2Oi03oa8zXZ+3D0RHAs1PQ==}
@@ -225,24 +225,12 @@ packages:
   '@canonical/launchpad-design-tokens@1.1.1':
     resolution: {integrity: sha512-rOrV4TxC9bOyA4DlgxNAwssFfsA/h5XHPqM0plmYbaODodd7EakntM3ZOSHnoNqViskxieVSc7TEbZY+JyFHoA==}
 
-  '@canonical/styles-typography@0.44.0':
-    resolution: {integrity: sha512-Xzp7GlUHO0uPXJbpQarx3fYOInWzQ+7LEBvx5aY/RiV/sHjV/2yU3FQgx/EJzf6mLTUcwvgzj0FRIr3LAyNgEg==}
+  '@canonical/styles-typography@0.48.0':
+    resolution: {integrity: sha512-rHegeyf+fDO0zDniIYav+KrWaoXc0wTOLUO5/QBjZExxsQsk3d1gE3fWI6wfuoJL8rtO3C8Sn5MNDVhf+ReV6w==}
     hasBin: true
 
-  '@canonical/styles-typography@0.44.1':
-    resolution: {integrity: sha512-jWjLz4xYFGyk8TjnwA/G97+yE/hi4ao35gsWYgPzssD4HdCeU8fM3CA8wo3O7ChNI8aMibzd7m//toFOeW0KlQ==}
-    hasBin: true
-
-  '@canonical/styles@0.44.0':
-    resolution: {integrity: sha512-VXFFFNEy7WvxQvzdvVO+iPBEhxBql/xMPgsZbGXJ5SGRvryUQixcGfGJd88Zbn8VN+duYFvNyubFby8xEgMuVA==}
-    peerDependencies:
-      '@canonical/ds-assets': '>=0.18.0'
-    peerDependenciesMeta:
-      '@canonical/ds-assets':
-        optional: true
-
-  '@canonical/styles@0.44.1':
-    resolution: {integrity: sha512-sS3si5Van05aywn98EtHsf6K7T7vdJfgmeY0GmmSqX1y3tH2sdN3foYQKJRRvcMbz0//Ypu87oYsEcj3QLIWdA==}
+  '@canonical/styles@0.48.0':
+    resolution: {integrity: sha512-y2KCd/BK0GlHXzta7uT9ezUBPVX1/AKpMi7JOfnHe5nu91DsyQRmEpvgv+cXiVHuzdYLBo0K0RWlgJqnKfe+HQ==}
     peerDependencies:
       '@canonical/ds-assets': '>=0.18.0'
     peerDependenciesMeta:
@@ -253,23 +241,24 @@ packages:
     resolution: {integrity: sha512-MhWZdgHaekNMEDfgijE5XGPJC3T4Foc6bQmlWPMv5asWn9t7SIxDSXTb7mvzpq7MIW5jBDqyUa887xuMKcn1kQ==}
     engines: {node: '>=20'}
 
-  '@canonical/svelte-ds-app-launchpad@0.44.1':
-    resolution: {integrity: sha512-n1mT4GvaCEIKZC5nV/trFM9VIvDX+LYtbtMWQrwMfTx7D8QP4SPtJOzbjNTnVjXAUP8Tm72VvgHP4KY7O3OhYQ==}
+  '@canonical/svelte-ds-app-launchpad@0.48.0':
+    resolution: {integrity: sha512-8JvIoz8wpJ2sFMUcoq6+RKb/+4Vms0yDt7HTE8t6xaBD082SJD1QLFP44V7Pb1lFm7Dz/aE0oKH05QLKXb8WRQ==}
     peerDependencies:
       svelte: ^5.47.1
 
-  '@canonical/svelte-ds-app@0.44.0':
-    resolution: {integrity: sha512-WX1rse9B6yMPeyOb28wnwa8v6Hz1wpk/80x6tPu/vQep0qqbuKek8ko89vOKsB0NZPh2kwXyvDiZaWGuLzRwsw==}
+  '@canonical/svelte-ds-app@0.48.0':
+    resolution: {integrity: sha512-+3+ZgjStxVfeNOT7TZaa9VYEg1zo+XBwsDujais7jJ6K5+c705cw3tIZ+hhzh5pktwWplSppf6idCg69GV4nbA==}
     peerDependencies:
       svelte: ^5.47.1
 
-  '@canonical/svelte-ds-global@0.44.0':
-    resolution: {integrity: sha512-AFH0Xy6I9Uu812NEOvSM5Uu3fva8BprmBEQxo7dbiP770B1V5wzOaoPp24l5mUp4mAnEoEzdOr3oQFerSJD5CA==}
+  '@canonical/svelte-ds-global@0.48.0':
+    resolution: {integrity: sha512-KSLGNRsrxPuW3dlIMV15h6ejWfu0VkI/NcK5BX/j06ra27Wn0TWdIdazzOYIujWf0EI1ySMtkXUYJGM9R3Zw2Q==}
     peerDependencies:
+      '@canonical/svelte-icons': ^0.1.0
       svelte: ^5.47.1
 
-  '@canonical/svelte-icons@0.0.9':
-    resolution: {integrity: sha512-gZqkM1oxYTe0QWGZt9dxvrVLLhjKI7Q41BCd2MzhdsF7XCBS9cMTUZOSnPe/U60GdciF8zbVLw8eCTRXclSgHw==}
+  '@canonical/svelte-icons@0.1.0':
+    resolution: {integrity: sha512-N1l26Jpm1jjIx4uA94Y9Ruq1FYCsijiCQp0MDRJdU8X6G3pRwFkfISXZZs3kBN75SwGnhw+TcRnwxoDR47LTgg==}
     peerDependencies:
       svelte: ^5.0.0
 
@@ -634,21 +623,12 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@inquirer/ansi@2.1.1':
-    resolution: {integrity: sha512-WwCc5T9554vU/M3W6mztOJvZK/5RgMwQsGlSZSZpKA/H2IfsTWIPdn1WiS8+HHjhe3H0IsmQCXUlDbvGM6vvuA==}
+  '@inquirer/ansi@2.0.10':
+    resolution: {integrity: sha512-dwrc+1aqVZpHNkNDswXGtn1typ+Pxpo5FHZRyBw1le7onEJUkPUkYOY1FIFC1LvFMYUqqLuWBwElhAmencL7MQ==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
 
-  '@inquirer/confirm@6.4.1':
-    resolution: {integrity: sha512-ZLvGnS/+OtditM3RxULWDI3FVl3lR8mvh1ljZ8GCK8XKyfjI6Fq+ni6/2gbbH6n3gj6tinfNbE3QPplZ/xNVtQ==}
-    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
-    peerDependencies:
-      '@types/node': '>=18'
-    peerDependenciesMeta:
-      '@types/node':
-        optional: true
-
-  '@inquirer/core@12.1.1':
-    resolution: {integrity: sha512-JrVSjoB/+B4le+A/0GyZGv/oIK30KgGNUA0eVtEMNQLUmdpizfyXM0zglUZnwTtHLjpKGRlU/q6Iv5z2GYQw9w==}
+  '@inquirer/confirm@6.3.5':
+    resolution: {integrity: sha512-BJ59BOyURiZiAxdr9AuRu38/k+rV+DcTIM2fUF/c/BXrab6H8zMZTTOl3LgkSJH96Xob2vOJxDiBkHiz32Xx2w==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
       '@types/node': '>=18'
@@ -656,12 +636,21 @@ packages:
       '@types/node':
         optional: true
 
-  '@inquirer/figures@2.1.1':
-    resolution: {integrity: sha512-63AOoKi9Wlsd1G+X5dKRg15GzN/WIEf0VghxHkcVn9JswideMlwq40qJMAO3II6JyhpDZPmi3CmVKjwOSYBAmA==}
+  '@inquirer/core@12.0.6':
+    resolution: {integrity: sha512-5yxn2LsJ8Tu4ei2a+yNkmFRhM/cb+JMEsEs/AW6CCOnBnpMy4IjYiPMFyHtYq8weOmlTyqqCx40y0DsD7OsEPw==}
+    engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
+    peerDependencies:
+      '@types/node': '>=18'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
+  '@inquirer/figures@2.0.10':
+    resolution: {integrity: sha512-51elrUJV3jZpvD0ygz8+U10Kc6+Lzqln+/tYmnbhy6jo5oXpE6hMCcv+OTBC0enwJXsb3JIuT3VtEinRNCSK2A==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
 
-  '@inquirer/type@4.3.1':
-    resolution: {integrity: sha512-WzfM7UPG5F8fhKPey5pTkAZQrGcGjOHbm6YLotuDdiuAkXEHiHSZh59yNeZs4RyrMHcZEZrl+GOcuLzzfLKJqg==}
+  '@inquirer/type@4.2.1':
+    resolution: {integrity: sha512-lDkPsnv5M5CcYB2T1qTc3dobNTPkVr4DU3Ic2Q6SW8/qVRHgvzdRdmVZ6YqG9Ag1aJTeMsLU0s0WPRh3CZWDQQ==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
     peerDependencies:
       '@types/node': '>=18'
@@ -1237,9 +1226,6 @@ packages:
   '@types/mdx@2.0.14':
     resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
 
-  '@types/node@25.9.12':
-    resolution: {integrity: sha512-49uWGmIcvfuuEnFIm83Pn7MGcDvdY8UQ3v3DF4O0ouWbElWTaT/HudacSntQwFrnLAgiMoKtXEVV5dFC+DZ2cQ==}
-
   '@types/node@25.9.9':
     resolution: {integrity: sha512-b4e2xxj/yMeT2hNlD6x7zNFiQK2Dlmkb9CQ6v3/1G2RezKN4YS2lcEv8lzGm1mhs4f2lM4yNAMI/zUDBZBBt7w==}
 
@@ -1643,8 +1629,8 @@ packages:
     resolution: {integrity: sha512-Fm5NvhYathRnXNVndkUsCCuR63DCLVVwGOOwQw782coXFi5HhkXdu289l59HlXZBawsyNccXfWRYvLzcDCdDig==}
     engines: {node: '>=20'}
 
-  csstype@3.2.4:
-    resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
+  csstype@3.2.3:
+    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
   data-urls@7.0.0:
     resolution: {integrity: sha512-23XHcCF+coGYevirZceTVD7NdJOqVn+49IHyxgszm+JIiHLoB2TkmPtsYkNWT1pvRSGkc35L6NHs0yHkN2SumA==}
@@ -2773,8 +2759,8 @@ packages:
     engines: {node: '>= 0.4'}
     hasBin: true
 
-  rettime@0.11.13:
-    resolution: {integrity: sha512-kzDWDmrxn6KPqqyFaBcXtV+GzaUzgYulSrWBetyxsPZjlXabWoeg3uZJU+zK/TnFUtkWC2Yw7J/VAWYnzy0tRA==}
+  rettime@0.11.12:
+    resolution: {integrity: sha512-5ExtR1ppiDBQkVoPw5NAqdbfH4Iq2VOmQKHMtUoaFxA9bo2krzFYBtyq6K40xxbYp+2w/YOr6D+1ToF6tTN53A==}
 
   rolldown@1.2.16:
     resolution: {integrity: sha512-bWvlMpFKiTfDKfnK7FC2MPgPeWCf/Kpwsq49ApdW+FQaBZb6O6dZ4MAPbPUjp7hYQrw/RobqCzn64BRrQecGHw==}
@@ -2829,8 +2815,8 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
-  set-cookie-parser@3.2.3:
-    resolution: {integrity: sha512-bDO7NdAkLprNt3BNl3LAh0oVnOS5+WspzxOxiboo7vRIyTqj2pvFmNWYEFynSGQgpJ+7yG/9nc/aSG20UDBUpg==}
+  set-cookie-parser@3.2.2:
+    resolution: {integrity: sha512-df017qMeYuXo4emL09nlyMpi2i2MtEIKS/6jtXH3vmjFgIRsOi852/5RmhJ4EkvN3ZF8jXadM/EkTPXgc8yPIw==}
 
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
@@ -3046,18 +3032,19 @@ packages:
     resolution: {integrity: sha512-azl+t0z7pw/z958Gy9svOTuzqIk6xq+NSheJzn5MMWtWTFywIacg2wUlzKFGtt3cthx0r2SxMK0yzJOR0IES7Q==}
     engines: {node: '>=14.0.0'}
 
+  tldts-core@7.4.20:
+    resolution: {integrity: sha512-C630TWXZCZmLq0F2bW4QqwnaaxCQ/svpAqvJwnC4JvgEM5ohhBnGsEzTLSOXcN+xjz+kEaHS5uoWIw2klnqd0A==}
+    deprecated: Partial release, see https://github.com/remusao/tldts/issues/2735. Use >=7.4.22.
+
   tldts-core@7.4.4:
     resolution: {integrity: sha512-vwVLJVvvpslm7vqAH7+XNj/neA/Ynq7DT2EEcMuwc5YzN5XaMyRAqxwU+uX3azZ1FQtB2gvrvnLnAEkvYlVdfg==}
 
-  tldts-core@7.6.4:
-    resolution: {integrity: sha512-QywQ9lgQyZMuc3NVlqmuxHOhlwirSdvgD/vDLvX8dZYcYgy1cdri5rY/TXDHcF4J3VBSdJLcJNIJI6zGJ7jE+w==}
+  tldts@7.4.19:
+    resolution: {integrity: sha512-48dH6aSpQnpbzDUc4vIQZ1VjB8tkK+e8c1yx05/SZK+rkssgjEOlxDd/yU8/a4vGYQ9vRgJr9dwMq9TJ0b3X2Q==}
+    hasBin: true
 
   tldts@7.4.4:
     resolution: {integrity: sha512-kFXFK7O4WPextIUAOk8qtnw9dxR9UIXP9CjuH1cTBVBZMDeQcUPgr/IazGiw1B0Yiw5L75gHLWeW4iD793r90g==}
-    hasBin: true
-
-  tldts@7.6.4:
-    resolution: {integrity: sha512-wp+ZdvQyov404xynNcjbXoJyeGM28W/aCwMmry/rJ+Y0SsObukJYkWwuxWGbNpIjeqMaEbNUtXPNtPPfI5cTFA==}
     hasBin: true
 
   totalist@3.0.1:
@@ -3068,8 +3055,8 @@ packages:
     resolution: {integrity: sha512-LktZQb3IeoUWB9lqR5EWTHgW/VTITCXg4D21M+lvybRVdylLrRMnqaIONLVb5mav8vM19m44HIcGq4qASeu2Qw==}
     engines: {node: '>=16'}
 
-  tough-cookie@6.1.0:
-    resolution: {integrity: sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==}
+  tough-cookie@6.0.2:
+    resolution: {integrity: sha512-exgYmnmL/sJpR3upZfXG5PoatXQii55xAiXGXzY+sROLZ/Y+SLcp9PgJNI9Vz37HpQ74WvDcLT8eqm+kV3FzrA==}
     engines: {node: '>=16'}
 
   tr46@6.0.0:
@@ -3163,8 +3150,8 @@ packages:
     resolution: {integrity: sha512-5uKD0nqiYVzlmCRs01Fhs2BdkEgBS3SAVP6ndrBsuK42iC2+JHyxM05Rm9G8+5mkmRtzMZGY8Ct5+mliZxU/Ww==}
     engines: {node: '>=18.12.0'}
 
-  until-async@3.0.3:
-    resolution: {integrity: sha512-Ix78tBf1shsd8V8zc+msjiUk8Yf6upBuqR9iTgcWTyNFkTPy7hMonnsG/W6jhu53vrNTB0VZHxSNayRHrF+Auw==}
+  until-async@3.0.2:
+    resolution: {integrity: sha512-IiSk4HlzAMqTUseHHe3VhIGyuFmN90zMTpD3Z3y8jeQbzLIq500MVM7Jq2vUAnTKAFPJrqwkzr6PoTcPhGcOiw==}
 
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
@@ -3441,15 +3428,15 @@ snapshots:
     dependencies:
       css-tree: 3.2.1
 
-  '@canonical/design-tokens@0.43.0': {}
+  '@canonical/design-tokens@0.46.0': {}
 
-  '@canonical/ds-assets@0.44.0': {}
+  '@canonical/ds-assets@0.48.0': {}
 
-  '@canonical/ds-types@0.44.0': {}
+  '@canonical/ds-types@0.48.0': {}
 
-  '@canonical/ds-utils@0.44.0':
+  '@canonical/ds-utils@0.48.0':
     dependencies:
-      '@canonical/ds-types': 0.44.0
+      '@canonical/ds-types': 0.48.0
 
   '@canonical/launchpad-client@0.0.1':
     dependencies:
@@ -3457,58 +3444,50 @@ snapshots:
 
   '@canonical/launchpad-design-tokens@1.1.1': {}
 
-  '@canonical/styles-typography@0.44.0':
+  '@canonical/styles-typography@0.48.0':
     dependencies:
-      '@canonical/design-tokens': 0.43.0
+      '@canonical/design-tokens': 0.46.0
       opentype.js: 1.3.4
 
-  '@canonical/styles-typography@0.44.1':
+  '@canonical/styles@0.48.0(@canonical/ds-assets@0.48.0)':
     dependencies:
-      '@canonical/design-tokens': 0.43.0
-      opentype.js: 1.3.4
-
-  '@canonical/styles@0.44.0(@canonical/ds-assets@0.44.0)':
-    dependencies:
-      '@canonical/design-tokens': 0.43.0
-      '@canonical/styles-typography': 0.44.0
+      '@canonical/design-tokens': 0.46.0
+      '@canonical/styles-typography': 0.48.0
     optionalDependencies:
-      '@canonical/ds-assets': 0.44.0
-
-  '@canonical/styles@0.44.1(@canonical/ds-assets@0.44.0)':
-    dependencies:
-      '@canonical/design-tokens': 0.43.0
-      '@canonical/styles-typography': 0.44.1
-    optionalDependencies:
-      '@canonical/ds-assets': 0.44.0
+      '@canonical/ds-assets': 0.48.0
 
   '@canonical/superhref@0.1.0': {}
 
-  '@canonical/svelte-ds-app-launchpad@0.44.1(@canonical/ds-assets@0.44.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@canonical/svelte-ds-app-launchpad@0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
-      '@canonical/design-tokens': 0.43.0
-      '@canonical/styles': 0.44.1(@canonical/ds-assets@0.44.0)
-      '@canonical/svelte-icons': 0.0.9(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+      '@canonical/design-tokens': 0.46.0
+      '@canonical/styles': 0.48.0(@canonical/ds-assets@0.48.0)
+      '@canonical/svelte-icons': 0.1.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@floating-ui/dom': 1.7.6
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
     transitivePeerDependencies:
       - '@canonical/ds-assets'
 
-  '@canonical/svelte-ds-app@0.44.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@canonical/svelte-ds-app@0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
-      '@canonical/ds-assets': 0.44.0
-      '@canonical/ds-types': 0.44.0
-      '@canonical/styles': 0.44.0(@canonical/ds-assets@0.44.0)
-      '@canonical/svelte-ds-global': 0.44.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+      '@canonical/ds-assets': 0.48.0
+      '@canonical/ds-types': 0.48.0
+      '@canonical/ds-utils': 0.48.0
+      '@canonical/styles': 0.48.0(@canonical/ds-assets@0.48.0)
+      '@canonical/svelte-ds-global': 0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+      svelte: 5.57.3(@typescript-eslint/types@8.72.1)
+    transitivePeerDependencies:
+      - '@canonical/svelte-icons'
+
+  '@canonical/svelte-ds-global@0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+    dependencies:
+      '@canonical/ds-assets': 0.48.0
+      '@canonical/ds-utils': 0.48.0
+      '@canonical/styles': 0.48.0(@canonical/ds-assets@0.48.0)
+      '@canonical/svelte-icons': 0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
 
-  '@canonical/svelte-ds-global@0.44.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
-    dependencies:
-      '@canonical/ds-assets': 0.44.0
-      '@canonical/ds-utils': 0.44.0
-      '@canonical/styles': 0.44.0(@canonical/ds-assets@0.44.0)
-      svelte: 5.57.3(@typescript-eslint/types@8.72.1)
-
-  '@canonical/svelte-icons@0.0.9(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+  '@canonical/svelte-icons@0.1.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
 
@@ -3784,24 +3763,23 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@inquirer/ansi@2.1.1':
+  '@inquirer/ansi@2.0.10':
     optional: true
 
-  '@inquirer/confirm@6.4.1(@types/node@25.9.9)':
+  '@inquirer/confirm@6.3.5(@types/node@25.9.9)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@25.9.9)
-      '@inquirer/type': 4.3.1(@types/node@25.9.9)
+      '@inquirer/core': 12.0.6(@types/node@25.9.9)
+      '@inquirer/type': 4.2.1(@types/node@25.9.9)
     optionalDependencies:
       '@types/node': 25.9.9
     optional: true
 
-  '@inquirer/core@12.1.1(@types/node@25.9.9)':
+  '@inquirer/core@12.0.6(@types/node@25.9.9)':
     dependencies:
-      '@inquirer/ansi': 2.1.1
-      '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@25.9.9)
+      '@inquirer/ansi': 2.0.10
+      '@inquirer/figures': 2.0.10
+      '@inquirer/type': 4.2.1(@types/node@25.9.9)
       cli-width: 4.1.0
-      fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       mute-stream: 3.0.0
       signal-exit: 4.1.0
@@ -3809,10 +3787,10 @@ snapshots:
       '@types/node': 25.9.9
     optional: true
 
-  '@inquirer/figures@2.1.1':
+  '@inquirer/figures@2.0.10':
     optional: true
 
-  '@inquirer/type@4.3.1(@types/node@25.9.9)':
+  '@inquirer/type@4.2.1(@types/node@25.9.9)':
     optionalDependencies:
       '@types/node': 25.9.9
     optional: true
@@ -4281,22 +4259,17 @@ snapshots:
 
   '@types/mdx@2.0.14': {}
 
-  '@types/node@25.9.12':
-    dependencies:
-      undici-types: 7.24.6
-    optional: true
-
   '@types/node@25.9.9':
     dependencies:
       undici-types: 7.24.6
 
   '@types/react@19.2.15':
     dependencies:
-      csstype: 3.2.4
+      csstype: 3.2.3
 
   '@types/set-cookie-parser@2.4.10':
     dependencies:
-      '@types/node': 25.9.12
+      '@types/node': 25.9.9
     optional: true
 
   '@types/statuses@2.0.6':
@@ -4761,7 +4734,7 @@ snapshots:
       css-tree: 3.2.1
       lru-cache: 11.5.1
 
-  csstype@3.2.4: {}
+  csstype@3.2.3: {}
 
   data-urls@7.0.0:
     dependencies:
@@ -5340,7 +5313,7 @@ snapshots:
   headers-polyfill@5.0.1:
     dependencies:
       '@types/set-cookie-parser': 2.4.10
-      set-cookie-parser: 3.2.3
+      set-cookie-parser: 3.2.2
     optional: true
 
   html-encoding-sniffer@6.0.0:
@@ -5696,7 +5669,7 @@ snapshots:
 
   msw@2.14.6(@types/node@25.9.9)(typescript@6.0.3):
     dependencies:
-      '@inquirer/confirm': 6.4.1(@types/node@25.9.9)
+      '@inquirer/confirm': 6.3.5(@types/node@25.9.9)
       '@mswjs/interceptors': 0.41.9
       '@open-draft/deferred-promise': 3.0.0
       '@types/statuses': 2.0.6
@@ -5707,12 +5680,12 @@ snapshots:
       outvariant: 1.4.3
       path-to-regexp: 6.3.0
       picocolors: 1.1.1
-      rettime: 0.11.13
+      rettime: 0.11.12
       statuses: 2.0.2
       strict-event-emitter: 0.5.1
-      tough-cookie: 6.1.0
+      tough-cookie: 6.0.2
       type-fest: 5.10.0
-      until-async: 3.0.3
+      until-async: 3.0.2
       yargs: 17.7.3
     optionalDependencies:
       typescript: 6.0.3
@@ -6037,7 +6010,7 @@ snapshots:
       path-parse: 1.0.7
       supports-preserve-symlinks-flag: 1.0.0
 
-  rettime@0.11.13:
+  rettime@0.11.12:
     optional: true
 
   rolldown@1.2.16:
@@ -6106,7 +6079,7 @@ snapshots:
 
   semver@7.8.6: {}
 
-  set-cookie-parser@3.2.3:
+  set-cookie-parser@3.2.2:
     optional: true
 
   set-function-length@1.2.2:
@@ -6383,19 +6356,19 @@ snapshots:
 
   tinyspy@4.0.4: {}
 
+  tldts-core@7.4.20:
+    optional: true
+
   tldts-core@7.4.4: {}
 
-  tldts-core@7.6.4:
+  tldts@7.4.19:
+    dependencies:
+      tldts-core: 7.4.20
     optional: true
 
   tldts@7.4.4:
     dependencies:
       tldts-core: 7.4.4
-
-  tldts@7.6.4:
-    dependencies:
-      tldts-core: 7.6.4
-    optional: true
 
   totalist@3.0.1: {}
 
@@ -6403,9 +6376,9 @@ snapshots:
     dependencies:
       tldts: 7.4.4
 
-  tough-cookie@6.1.0:
+  tough-cookie@6.0.2:
     dependencies:
-      tldts: 7.6.4
+      tldts: 7.4.19
     optional: true
 
   tr46@6.0.0:
@@ -6510,7 +6483,7 @@ snapshots:
       picomatch: 4.0.7
       webpack-virtual-modules: 0.6.2
 
-  until-async@3.0.3:
+  until-async@3.0.2:
     optional: true
 
   uri-js@4.4.1:

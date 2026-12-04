@@ -109,6 +109,7 @@ describe("series overview query", () => {
       status: "Active Development",
       description: "The current development snapshot is named sid.",
       links: {
+        bugs: "https://bugs.launchpad.net/debian/sid",
         reportBug: "https://bugs.launchpad.net/debian/+filebug",
         askQuestion: "https://answers.launchpad.net/debian/+addquestion",
         translate: undefined,
@@ -177,6 +178,7 @@ describe("series overview query", () => {
       url: "/example",
     });
     expect(result.links).toEqual({
+      bugs: "https://bugs.launchpad.net/example/+series/release",
       reportBug: "https://bugs.launchpad.net/example/+filebug",
       askQuestion: "https://answers.launchpad.net/example/+addquestion",
       translate: "https://translations.launchpad.net/example/+series/release",
