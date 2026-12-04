@@ -57,7 +57,7 @@
       </div>
 
       {#if params.pillar === "ubuntu"}
-        <SeriesBugs allBugsHref={links.bugs} />
+        <SeriesBugs allBugsHref={links.bugs} distro={params.pillar} series={params.series} />
         <svelte:boundary>
           <SeriesImages pillar={params.pillar} series={params.series} />
           {#snippet failed(error)}

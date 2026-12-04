@@ -2,7 +2,6 @@
   import { isHttpError } from "@sveltejs/kit";
   import {
     getSeriesBugCounts,
-    getSeriesBugSummaryCounts,
     getSeriesBugs,
   } from "#lib/modules/distroseries/bugs/bugs.remote.js";
 
@@ -11,8 +10,11 @@
     ...series,
     page: 1,
     size: 10,
-    assignedToMe: false,
-    mySubscription: false,
+    sortKey: null,
+    sortOrder: "none" as const,
+    assignedTo: undefined,
+    subscribedBy: undefined,
+    tag: undefined,
   };
 
   function errorMessage(requestError: unknown) {
@@ -36,17 +38,6 @@
     <h2 id="bug-counts-heading">Series bug counts</h2>
     <svelte:boundary>
       {@const result = await getSeriesBugCounts(series)}
-      <pre>{JSON.stringify(result, null, 2)}</pre>
-      {#snippet failed(error)}
-        <p role="alert">{errorMessage(error)}</p>
-      {/snippet}
-    </svelte:boundary>
-  </section>
-
-  <section aria-labelledby="bug-summary-counts-heading">
-    <h2 id="bug-summary-counts-heading">Series bug summary counts</h2>
-    <svelte:boundary>
-      {@const result = await getSeriesBugSummaryCounts(series)}
       <pre>{JSON.stringify(result, null, 2)}</pre>
       {#snippet failed(error)}
         <p role="alert">{errorMessage(error)}</p>

@@ -23,3 +23,18 @@ export const BUG_IMPORTANCES = [
   "Unknown",
   "Undecided",
 ] as const;
+
+export const BUGS_TABLE_COLUMNS = [
+  { key: "id", label: "ID", sortable: true },
+  { key: "title", label: "Title", sortable: true },
+  { key: "importance", label: "Importance", sortable: true },
+  { key: "status", label: "Status", sortable: true },
+] as const satisfies readonly {
+  key: string;
+  label: string;
+  sortable: boolean;
+}[];
+
+export const SORTABLE_BUGS_TABLE_COLUMNS = BUGS_TABLE_COLUMNS.flatMap(
+  (column) => (column.sortable ? [column.key] : []),
+);

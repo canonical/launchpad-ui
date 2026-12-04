@@ -1,48 +1,31 @@
 import { LaunchpadApiError } from "@canonical/launchpad-client";
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
-import { distroSeriesSchema, paginationSchema } from "#lib/schemas/index.js";
+import {
+  createSortingSchema,
+  distroSeriesSchema,
+  paginationSchema,
+} from "#lib/schemas/index.js";
 import { launchpadClient } from "#lib/server/launchpad/client.js";
 import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
 import { getCurrentUserHeaders } from "#lib/server/launchpad/session.js";
-import { bugTaskCountsSchema } from "./api.schema.js";
-import { BUG_IMPORTANCES, BUG_STATUSES } from "./constants.js";
+import {
+  bugTaskCountsSchema,
+  bugTaskSearchResultsSchema,
+  bugTaskSearchTotalSchema,
+} from "./api.schema.js";
+import { SORTABLE_BUGS_TABLE_COLUMNS } from "./constants.js";
+import { ParsedBugsFiltersSchema } from "./filters/schema.js";
 import { query } from "$app/server";
 
 const getSeriesBugsArgsSchema = v.intersect([
   distroSeriesSchema,
   paginationSchema,
-  v.object({
-    status: v.optional(v.picklist(BUG_STATUSES)),
-    importance: v.optional(v.picklist(BUG_IMPORTANCES)),
-    searchText: v.optional(v.pipe(v.string(), v.trim(), v.nonEmpty())),
-    assignedToMe: v.boolean(),
-    mySubscription: v.boolean(),
-  }),
+  createSortingSchema(SORTABLE_BUGS_TABLE_COLUMNS),
+  ParsedBugsFiltersSchema,
 ]);
 
 export const getSeriesBugCounts = query(
-  distroSeriesSchema,
-  async ({ distro, series }) => {
-    try {
-      const counts = await fetchBugTaskCounts(distro, series);
-
-      return {
-        open: counts.total,
-        critical: counts.by_importance.CRITICAL,
-        inProgress: counts.by_status.INPROGRESS,
-      };
-    } catch (requestError) {
-      handleBugRequestError(
-        requestError,
-        "Failed to load series bug counts",
-        "Couldn't load bug counts from Launchpad. Try again shortly.",
-      );
-    }
-  },
-);
-
-export const getSeriesBugSummaryCounts = query(
   distroSeriesSchema,
   async ({ distro, series }) => {
     try {
@@ -84,59 +67,46 @@ export const getSeriesBugSummaryCounts = query(
 
 export const getSeriesBugs = query(
   getSeriesBugsArgsSchema,
-  async ({
-    distro,
-    series,
-    page,
-    size,
-    status,
-    importance,
-    searchText,
-    assignedToMe,
-    mySubscription,
-  }) => {
+  async ({ distro, series, page, size, sortKey, sortOrder, ...filters }) => {
     try {
       const headers = getCurrentUserHeaders();
-      const currentUser =
-        assignedToMe || mySubscription
-          ? await getCurrentUserName(headers)
-          : undefined;
       const path = { distribution: distro, series };
-      const filters = {
-        ...(status ? { status } : {}),
-        ...(importance ? { importance } : {}),
-        ...(searchText ? { search_text: searchText } : {}),
-        ...(assignedToMe && currentUser
-          ? { assignee: launchpadUrl("~", currentUser) }
-          : {}),
-        ...(mySubscription && currentUser
-          ? { bug_subscriber: launchpadUrl("~", currentUser) }
-          : {}),
+      const orderBy =
+        sortKey === null || sortOrder === "none"
+          ? "-datecreated"
+          : `${sortOrder === "descending" ? "-" : ""}${sortKey}`;
+      const launchpadFilters = {
+        assignee: launchpadUrl("~", filters.assignedTo),
+        bug_subscriber: launchpadUrl("~", filters.subscribedBy),
+        tags: filters.tag,
       };
       const [bugTasks, total] = await Promise.all([
         launchpadClient.distroSeries.series.searchTasks(
           {
             path,
             query: {
-              ...filters,
-              order_by: "-datecreated",
+              ...launchpadFilters,
+              order_by: orderBy,
               "ws.start": (page - 1) * size,
               "ws.size": size,
             },
           },
-          { headers },
+          {
+            headers,
+            decode: (value) => v.parse(bugTaskSearchResultsSchema, value),
+          },
         ),
         launchpadClient.distroSeries.series.searchTasks(
-          { path, query: { ...filters, "ws.show": "total_size" } },
-          { headers },
+          {
+            path,
+            query: { ...launchpadFilters, "ws.show": "total_size" },
+          },
+          {
+            headers,
+            decode: (value) => v.parse(bugTaskSearchTotalSchema, value),
+          },
         ),
       ]);
-
-      if (typeof bugTasks.data === "number" || typeof total.data !== "number") {
-        throw new TypeError(
-          "Launchpad returned an unexpected bug search result",
-        );
-      }
 
       return {
         total: total.data,
@@ -163,17 +133,6 @@ export const getSeriesBugs = query(
     }
   },
 );
-
-async function getCurrentUserName(
-  headers: ReturnType<typeof getCurrentUserHeaders>,
-) {
-  if (!headers) return undefined;
-  const { data: currentUser } = await launchpadClient.person.me.get(
-    {},
-    { headers },
-  );
-  return currentUser.name;
-}
 
 async function fetchBugTaskCounts(
   distro: string,

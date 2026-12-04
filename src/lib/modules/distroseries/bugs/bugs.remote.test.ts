@@ -1,11 +1,7 @@
 import * as v from "valibot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
-import {
-  getSeriesBugCounts,
-  getSeriesBugSummaryCounts,
-  getSeriesBugs,
-} from "./bugs.remote.js";
+import { getSeriesBugCounts, getSeriesBugs } from "./bugs.remote.js";
 
 vi.mock("$app/server", () => ({
   query: (schema: v.GenericSchema, handler: (args: unknown) => unknown) =>
@@ -18,8 +14,6 @@ const api = vi.hoisted(() => ({
   searchTasksCounts:
     vi.fn<(args: unknown, options: unknown) => Promise<unknown>>(),
   searchTasks: vi.fn<(args: unknown, options: unknown) => Promise<unknown>>(),
-  getCurrentUser:
-    vi.fn<(args: unknown, options: unknown) => Promise<unknown>>(),
   getCurrentUserHeaders: vi.fn<() => { cookie: string } | undefined>(),
 }));
 
@@ -31,7 +25,6 @@ vi.mock("#lib/server/launchpad/client.js", () => ({
         searchTasks: api.searchTasks,
       },
     },
-    person: { me: { get: api.getCurrentUser } },
   },
 }));
 
@@ -41,6 +34,16 @@ vi.mock("#lib/server/launchpad/session.js", () => ({
 
 const series = { distro: "ubuntu", series: "resolute" } as const;
 const headers = { cookie: "lp_session=authenticated" };
+const bugSearch = {
+  ...series,
+  page: 2,
+  size: 10,
+  sortKey: "importance",
+  sortOrder: "descending",
+  assignedTo: "qa-user",
+  subscribedBy: "team-user",
+  tag: "apport-bug",
+} as const;
 const taskCounts = {
   total: 10,
   by_status: {
@@ -69,10 +72,14 @@ const taskCounts = {
   },
 };
 
+function decodeResponse(data: unknown, options: unknown) {
+  const { decode } = options as { decode: (value: unknown) => unknown };
+  return { data: decode(data) };
+}
+
 beforeEach(() => {
   api.searchTasksCounts.mockReset().mockResolvedValue({ data: taskCounts });
   api.searchTasks.mockReset();
-  api.getCurrentUser.mockReset();
   api.getCurrentUserHeaders.mockReset().mockReturnValue(headers);
 });
 
@@ -81,20 +88,7 @@ afterEach(() => {
 });
 
 describe("series bug queries load authenticated counts and results", () => {
-  it("maps aggregate totals for the existing series stats", async () => {
-    await expect(getSeriesBugCounts(series)).resolves.toEqual({
-      open: 10,
-      critical: 1,
-      inProgress: 1,
-    });
-    expect(api.searchTasksCounts).toHaveBeenCalledWith(
-      { path: { distribution: "ubuntu", series: "resolute" } },
-      { headers, decode: expect.any(Function) },
-    );
-    expect(api.searchTasks).not.toHaveBeenCalled();
-  });
-
-  it("uses Launchpad's response-filtered count and subtracts it from incomplete", async () => {
+  it("maps aggregate totals for the series bug summary", async () => {
     const responseCounts = {
       ...taskCounts,
       total: 1,
@@ -104,9 +98,7 @@ describe("series bug queries load authenticated counts and results", () => {
       .mockResolvedValueOnce({ data: taskCounts })
       .mockResolvedValueOnce({ data: responseCounts });
 
-    const result = await getSeriesBugSummaryCounts(series);
-
-    expect(result).toMatchObject({
+    await expect(getSeriesBugCounts(series)).resolves.toEqual({
       open: 10,
       critical: 1,
       high: 1,
@@ -127,7 +119,7 @@ describe("series bug queries load authenticated counts and results", () => {
     expect(api.searchTasksCounts).toHaveBeenNthCalledWith(
       1,
       { path: { distribution: "ubuntu", series: "resolute" } },
-      { headers, decode: expect.any(Function) },
+      { decode: expect.any(Function) },
     );
     expect(api.searchTasksCounts).toHaveBeenNthCalledWith(
       2,
@@ -135,7 +127,7 @@ describe("series bug queries load authenticated counts and results", () => {
         path: { distribution: "ubuntu", series: "resolute" },
         query: { status: "Incomplete (with response)" },
       },
-      { headers, decode: expect.any(Function) },
+      { decode: expect.any(Function) },
     );
     expect(api.searchTasks).not.toHaveBeenCalled();
   });
@@ -150,21 +142,14 @@ describe("series bug queries load authenticated counts and results", () => {
       status: "New",
     };
     api.searchTasks
-      .mockResolvedValueOnce({ data: { entries: [task] } })
-      .mockResolvedValueOnce({ data: 21 });
-    api.getCurrentUser.mockResolvedValue({ data: { name: "qa-user" } });
+      .mockImplementationOnce(async (_args, options) =>
+        decodeResponse({ entries: [task] }, options),
+      )
+      .mockImplementationOnce(async (_args, options) =>
+        decodeResponse(21, options),
+      );
 
-    await expect(
-      getSeriesBugs({
-        ...series,
-        page: 2,
-        size: 10,
-        status: "New",
-        importance: "Critical",
-        assignedToMe: true,
-        mySubscription: true,
-      }),
-    ).resolves.toEqual({
+    await expect(getSeriesBugs(bugSearch)).resolves.toEqual({
       total: 21,
       page: 2,
       size: 10,
@@ -179,36 +164,62 @@ describe("series bug queries load authenticated counts and results", () => {
         },
       ],
     });
-    expect(api.getCurrentUser).toHaveBeenCalledWith({}, { headers });
     expect(api.searchTasks).toHaveBeenNthCalledWith(
       1,
       {
         path: { distribution: "ubuntu", series: "resolute" },
         query: {
-          status: "New",
-          importance: "Critical",
           assignee: launchpadUrl("~", "qa-user"),
-          bug_subscriber: launchpadUrl("~", "qa-user"),
-          order_by: "-datecreated",
+          bug_subscriber: launchpadUrl("~", "team-user"),
+          tags: "apport-bug",
+          order_by: "-importance",
           "ws.start": 10,
           "ws.size": 10,
         },
       },
-      { headers },
+      { headers, decode: expect.any(Function) },
     );
     expect(api.searchTasks).toHaveBeenNthCalledWith(
       2,
       {
         path: { distribution: "ubuntu", series: "resolute" },
         query: {
-          status: "New",
-          importance: "Critical",
           assignee: launchpadUrl("~", "qa-user"),
-          bug_subscriber: launchpadUrl("~", "qa-user"),
+          bug_subscriber: launchpadUrl("~", "team-user"),
+          tags: "apport-bug",
           "ws.show": "total_size",
         },
       },
-      { headers },
+      { headers, decode: expect.any(Function) },
     );
+  });
+
+  it("rejects malformed search task entries", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    api.searchTasks
+      .mockImplementationOnce(async (_args, options) =>
+        decodeResponse(
+          {
+            entries: [
+              {
+                bug_link: "https://api.launchpad.net/devel/bugs/101",
+                web_link: "https://bugs.launchpad.net/ubuntu/+bug/101",
+                title: "Bug title",
+                bug_target_display_name: "package in Ubuntu Resolute",
+                importance: "Critical",
+                status: "Not a Launchpad status",
+              },
+            ],
+          },
+          options,
+        ),
+      )
+      .mockImplementationOnce(async (_args, options) =>
+        decodeResponse(0, options),
+      );
+
+    await expect(getSeriesBugs(bugSearch)).rejects.toMatchObject({
+      status: 503,
+    });
   });
 });
