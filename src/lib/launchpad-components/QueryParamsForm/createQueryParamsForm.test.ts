@@ -1,11 +1,10 @@
 import { numCodec, strCodec, superhref } from "@canonical/superhref";
+import type { SuperhrefSchema } from "@canonical/superhref";
 import { describe, expect, it } from "vitest";
 import { paginationCodecs } from "#lib/codecs/paginationCodecs.js";
 import { createQueryParamsForm } from "./createQueryParamsForm.js";
-import type {
-  FormDataEntries,
-  FormDataPatch,
-} from "./createQueryParamsForm.js";
+import type { FormDataEntries } from "./createQueryParamsForm.js";
+import type { QueryParam, QueryParamsFormSchema } from "./types.js";
 
 const schema = superhref({
   "binary-package": strCodec(),
@@ -15,155 +14,162 @@ const schema = superhref({
   ...paginationCodecs({ defaultSize: 25, maxSize: 100 }),
 });
 
-type Param = keyof ReturnType<typeof schema.parse> & string;
-
-const url = new URL(
-  "https://example.test/ubuntu/+source?sort=series&page=3&utm=x",
-);
+const url = "https://example.test/ubuntu/+source?sort=series&page=3&utm=x";
 
 describe("createQueryParamsForm", () => {
-  it("returns entries for every param not listed in replaceParams", () => {
+  it("keeps every param not owned by the form", () => {
     expect(
-      createQueryParamsForm(schema, url, ["page-size", "page"]).preserveParams,
-    ).toEqual([
-      ["sort", "series"],
-      ["utm", "x"],
-    ]);
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page-size", "page"],
+        formInputs: [],
+      }),
+    ).toBe("?sort=series&utm=x");
   });
 
-  it("drops a replacement value that serializes to the default", () => {
-    expect(submit(["page-size", "page"], [["page-size", "25"]])).toEqual({
-      "page-size": [],
-    });
-  });
-
-  it("writes submitted replacements and clears listed params with no control", () => {
-    expect(submit(["page-size", "page"], [["page-size", "50"]])).toEqual({});
-  });
-
-  it("keeps the params not listed in replaceParams", () => {
-    expect(submit(["page"], [["page", "4"]])).toEqual({});
-  });
-
-  it("keeps repeated preserved params in order across submissions", () => {
-    const repeatedUrl = new URL(
-      "https://example.test/ubuntu/+source?series=one&utm=a&series=two&sort=series&utm=b&page=3",
-    );
-    const form = createQueryParamsForm(schema, repeatedUrl, ["page"]);
-    const entries = [...form.preserveParams, ["page", "4"]] as const;
-
-    expect(form.preserveParams).toEqual([
-      ["series", "one"],
-      ["utm", "a"],
-      ["series", "two"],
-      ["sort", "series"],
-      ["utm", "b"],
-    ]);
-    expect(form.patch(entries)).toEqual({});
-    expect(form.patch(entries)).toEqual({});
-  });
-
-  it("leaves submitted values outside replaceParams unchanged", () => {
-    const repeatedUrl = new URL(
-      "https://example.test/ubuntu/+source?series=one&series=&series=two",
-    );
-    const form = createQueryParamsForm(schema, repeatedUrl, ["page"]);
-
+  it("drops an owned value that serializes to the default", () => {
     expect(
-      form.patch([
-        ["series", "changed"],
-        ["page", "004"],
-      ]),
-    ).toEqual({ page: ["4"] });
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page-size", "page"],
+        formInputs: [["page-size", "25"]],
+      }),
+    ).toBe("?sort=series&utm=x");
   });
 
-  it("passes new schema-known fields through without normalizing or omitting defaults", () => {
+  it("writes a submitted owned value and removes an owned param the form did not submit", () => {
     expect(
-      submit(
-        ["page"],
-        [
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page-size", "page"],
+        formInputs: [["page-size", "50"]],
+      }),
+    ).toBe("?sort=series&utm=x&page-size=50");
+  });
+
+  it("replaces an owned param and keeps the others", () => {
+    expect(
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page"],
+        formInputs: [["page", "4"]],
+      }),
+    ).toBe("?sort=series&utm=x&page=4");
+  });
+
+  it("keeps repeated params not owned by the form in their original order", () => {
+    expect(
+      submit({
+        schema,
+        url: "https://example.test/ubuntu/+source?series=one&utm=a&series=two&sort=series&utm=b&page=3",
+        formOwnedParams: ["page"],
+        formInputs: [["page", "4"]],
+      }),
+    ).toBe("?series=one&utm=a&series=two&sort=series&utm=b&page=4");
+  });
+
+  it("leaves an input for a param not owned by the form as submitted", () => {
+    expect(
+      submit({
+        schema,
+        url: "https://example.test/ubuntu/+source?series=one&series=&series=two",
+        formOwnedParams: ["page"],
+        formInputs: [
+          ["series", "changed"],
+          ["page", "004"],
+        ],
+      }),
+    ).toBe("?series=one&series=&series=two&series=changed&page=4");
+  });
+
+  it("does not normalize or drop defaults of inputs not owned by the form", () => {
+    expect(
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page"],
+        formInputs: [
           ["series", ""],
           ["series", "changed"],
           ["view", "all"],
           ["page-size", "0025"],
           ["page", "004"],
         ],
-      ),
-    ).toEqual({ page: ["4"] });
+      }),
+    ).toBe(
+      "?sort=series&utm=x&series=&series=changed&view=all&page-size=0025&page=4",
+    );
   });
 
-  it("leaves all submitted values unchanged when replaceParams is empty", () => {
+  it("leaves every submitted value unchanged when the form owns no params", () => {
     expect(
-      submit(
-        [],
-        [
+      submit({
+        schema,
+        url,
+        formOwnedParams: [],
+        formInputs: [
           ["page", "004"],
           ["series", "changed"],
         ],
-      ),
-    ).toEqual({});
+      }),
+    ).toBe("?sort=series&page=3&utm=x&page=004&series=changed");
   });
 
-  it("never adds a key the form did not carry", () => {
-    expect(submit(["page"], [["page", "4"]])).not.toHaveProperty("view");
-  });
-
-  it("canonicalizes replacement values through the codecs", () => {
+  it("canonicalizes owned values through the codecs", () => {
     expect(
-      submit(
-        ["page-size", "page"],
-        [
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page-size", "page"],
+        formInputs: [
           ["page-size", "500"],
           ["page", "007"],
         ],
-      ),
-    ).toEqual({ "page-size": ["100"], page: ["7"] });
+      }),
+    ).toBe("?sort=series&utm=x&page-size=100&page=7");
   });
 
-  it("reads the first of repeated entries", () => {
+  it("reads the first of repeated inputs for an owned param", () => {
     expect(
-      submit(
-        ["page"],
-        [
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page"],
+        formInputs: [
           ["page", "3"],
           ["page", "9"],
         ],
-      ),
-    ).toEqual({ page: ["3"] });
+      }),
+    ).toBe("?sort=series&utm=x&page=3");
   });
 
-  it("clears a param listed in replaceParams with no control", () => {
-    const panelUrl = new URL(
-      "https://example.test/ubuntu/+source?binary-package=zsh&page=2",
-    );
-    const form = createQueryParamsForm(schema, panelUrl, ["binary-package"]);
-
-    expect(form.preserveParams).toEqual([["page", "2"]]);
-    expect(form.patch(form.preserveParams)).toEqual({});
-  });
-
-  it("passes a control the schema does not own through untouched", () => {
+  it("removes an owned param the form did not submit", () => {
     expect(
-      submit(
-        ["page"],
-        [
+      submit({
+        schema,
+        url: "https://example.test/ubuntu/+source?binary-package=zsh&page=2",
+        formOwnedParams: ["binary-package"],
+        formInputs: [],
+      }),
+    ).toBe("?page=2");
+  });
+
+  it("passes an input the schema does not know through untouched", () => {
+    expect(
+      submit({
+        schema,
+        url,
+        formOwnedParams: ["page"],
+        formInputs: [
           ["foo", "1"],
           ["page", "007"],
         ],
-      ),
-    ).toEqual({ page: ["7"] });
-  });
-
-  it("returns only the names whose values differ", () => {
-    expect(
-      submit(
-        ["page-size", "page"],
-        [
-          ["page-size", "50"],
-          ["page", "007"],
-        ],
-      ),
-    ).toEqual({ page: ["7"] });
+      }),
+    ).toBe("?sort=series&utm=x&foo=1&page=7");
   });
 
   describe("sections", () => {
@@ -174,59 +180,82 @@ describe("createQueryParamsForm", () => {
         q: strCodec(),
       },
     });
-    const sectionUrl = new URL(
-      "https://example.test/app?panel=bugs&bugs.page=3&bugs.q=crash&utm=x",
-    );
+    const sectionUrl =
+      "https://example.test/app?panel=bugs&bugs.page=3&bugs.q=crash&utm=x";
 
-    it("preserves every param outside a listed section", () => {
+    it("removes every key of an owned section the form did not submit", () => {
       expect(
-        createQueryParamsForm(sectioned, sectionUrl, ["bugs"]).preserveParams,
-      ).toEqual([
-        ["panel", "bugs"],
-        ["utm", "x"],
-      ]);
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["bugs"],
+          formInputs: [],
+        }),
+      ).toBe("?panel=bugs&utm=x");
     });
 
-    it("replaces the section keys through their codecs", () => {
-      const form = createQueryParamsForm(sectioned, sectionUrl, ["bugs"]);
-
+    it("canonicalizes the submitted keys of an owned section", () => {
       expect(
-        form.patch([...form.preserveParams, ["bugs.page", "007"]]),
-      ).toEqual({ "bugs.page": ["7"] });
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["bugs"],
+          formInputs: [["bugs.page", "007"]],
+        }),
+      ).toBe("?panel=bugs&utm=x&bugs.page=7");
     });
 
-    it("replaces an individual section key through its codec", () => {
-      const form = createQueryParamsForm(sectioned, sectionUrl, ["bugs.page"]);
-
-      expect(form.preserveParams).toEqual([
-        ["panel", "bugs"],
-        ["bugs.q", "crash"],
-        ["utm", "x"],
-      ]);
+    it("canonicalizes an individually owned section key and keeps its siblings", () => {
       expect(
-        form.patch([...form.preserveParams, ["bugs.page", "007"]]),
-      ).toEqual({ "bugs.page": ["7"] });
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["bugs.page"],
+          formInputs: [["bugs.page", "007"]],
+        }),
+      ).toBe("?panel=bugs&bugs.q=crash&utm=x&bugs.page=7");
     });
 
-    it("passes controls in an unlisted section through unchanged", () => {
-      const form = createQueryParamsForm(sectioned, sectionUrl, ["panel"]);
-
-      expect(form.preserveParams).toEqual([
-        ["bugs.page", "3"],
-        ["bugs.q", "crash"],
-        ["utm", "x"],
-      ]);
+    it("leaves inputs in a section not owned by the form as submitted", () => {
       expect(
-        form.patch([...form.preserveParams, ["bugs.page", "009"]]),
-      ).toEqual({});
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["panel"],
+          formInputs: [["bugs.page", "009"]],
+        }),
+      ).toBe("?bugs.page=3&bugs.q=crash&utm=x&bugs.page=009");
     });
   });
 });
 
-function submit(
-  replaceParams: readonly Param[],
-  fields: FormDataEntries,
-): FormDataPatch {
-  const form = createQueryParamsForm(schema, url, replaceParams);
-  return form.patch([...form.preserveParams, ...fields]);
+function submit<S extends SuperhrefSchema>(given: {
+  schema: QueryParamsFormSchema<S>;
+  url: string;
+  formOwnedParams: readonly QueryParam<S>[];
+  formInputs: FormDataEntries;
+}): string {
+  const form = createQueryParamsForm(
+    given.schema,
+    new URL(given.url),
+    given.formOwnedParams,
+  );
+  const submitted = new URLSearchParams([
+    ...form.preserveParams,
+    ...given.formInputs.map(([name, value]) => [name, value]),
+  ]);
+
+  for (const [name, values] of Object.entries(
+    form.patch(Array.from(submitted)),
+  )) {
+    if (values.length === 0) {
+      submitted.delete(name);
+    } else {
+      const [first, ...remaining] = values;
+      submitted.set(name, first);
+      for (const value of remaining) submitted.append(name, value);
+    }
+  }
+
+  return `?${submitted.toString()}`;
 }
