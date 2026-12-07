@@ -85,7 +85,7 @@
     "@canonical/svelte-icons": "^0.2.0",
     "@floating-ui/dom": "^1.7.6",
     "markdown-actions": "^1.2.0",
-    "postgres": "^4.1.1",
+    "postgres": "^4.2.0",
     "undici": "^8.5.0",
     "valibot": "^1.4.1"
   },
