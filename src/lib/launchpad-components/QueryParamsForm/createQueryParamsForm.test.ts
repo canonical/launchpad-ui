@@ -1,6 +1,6 @@
 import { numCodec, strCodec, superhref } from "@canonical/superhref";
-import type { SuperhrefSchema } from "@canonical/superhref";
-import { describe, expect, it } from "vitest";
+import type { Codec, SuperhrefSchema } from "@canonical/superhref";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { paginationCodecs } from "#lib/codecs/paginationCodecs.js";
 import { createQueryParamsForm } from "./createQueryParamsForm.js";
 import type { FormDataEntries } from "./createQueryParamsForm.js";
@@ -15,6 +15,8 @@ const schema = superhref({
 });
 
 const url = "https://example.test/ubuntu/+source?sort=series&page=3&utm=x";
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("createQueryParamsForm", () => {
   it("keeps every param not owned by the form", () => {
@@ -70,6 +72,21 @@ describe("createQueryParamsForm", () => {
         formInputs: [["page", "4"]],
       }),
     ).toBe("?series=one&utm=a&series=two&sort=series&utm=b&page=4");
+  });
+
+  it("preserves order of all params, even ones outside of schema", () => {
+    expect(
+      submit({
+        schema: superhref({ bugs: { q: strCodec() } }),
+        url: "https://example.test/app?bugs.tag=a&bugs.tag=b&utm=x",
+        formOwnedParams: ["bugs"],
+        formInputs: [
+          ["bugs.tag", "a"],
+          ["bugs.tag", "b"],
+          ["bugs.q", "crash"],
+        ],
+      }),
+    ).toBe("?utm=x&bugs.tag=a&bugs.tag=b&bugs.q=crash");
   });
 
   it("leaves an input for a param not owned by the form as submitted", () => {
@@ -158,6 +175,22 @@ describe("createQueryParamsForm", () => {
     ).toBe("?page=2");
   });
 
+  it("does not serialize a fallback for an owned param the form did not submit", () => {
+    const fallbackCodec: Codec<string> = {
+      parse: (raw) => (raw === null ? "fallback" : raw),
+      serialize: (value) => value,
+    };
+
+    expect(
+      submit({
+        schema: superhref({ panel: fallbackCodec }),
+        url: "https://example.test/app?panel=bugs&utm=x",
+        formOwnedParams: ["panel"],
+        formInputs: [],
+      }),
+    ).toBe("?utm=x");
+  });
+
   it("passes an input the schema does not know through untouched", () => {
     expect(
       submit({
@@ -170,6 +203,25 @@ describe("createQueryParamsForm", () => {
         ],
       }),
     ).toBe("?sort=series&utm=x&foo=1&page=7");
+  });
+
+  it("patches only the params that are owned by the form", () => {
+    const patch = vi.spyOn(schema, "patch");
+
+    submit({
+      schema,
+      url,
+      formOwnedParams: ["page-size", "page"],
+      formInputs: [
+        ["series", "changed"],
+        ["page-size", "50"],
+      ],
+    });
+
+    expect(patch).toHaveBeenCalledExactlyOnceWith(new URL(url), {
+      "page-size": 50,
+      page: null,
+    });
   });
 
   describe("sections", () => {
@@ -214,6 +266,17 @@ describe("createQueryParamsForm", () => {
           formInputs: [["bugs.page", "007"]],
         }),
       ).toBe("?panel=bugs&bugs.q=crash&utm=x&bugs.page=7");
+    });
+
+    it("removes an individually owned section key with a default when the form did not submit it", () => {
+      expect(
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["bugs.page"],
+          formInputs: [],
+        }),
+      ).toBe("?panel=bugs&bugs.q=crash&utm=x");
     });
 
     it("leaves inputs in a section not owned by the form as submitted", () => {
