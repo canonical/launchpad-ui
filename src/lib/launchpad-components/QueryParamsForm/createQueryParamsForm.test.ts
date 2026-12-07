@@ -289,6 +289,21 @@ describe("createQueryParamsForm", () => {
         }),
       ).toBe("?bugs.page=3&bugs.q=crash&utm=x&bugs.page=009");
     });
+
+    it("leaves an input outside of schema as submitted in a section owned by the form", () => {
+      expect(
+        submit({
+          schema: superhref({ bugs: { q: strCodec() } }),
+          url: "https://example.test/app?bugs.tag=a&bugs.tag=b&utm=x",
+          formOwnedParams: ["bugs"],
+          formInputs: [
+            ["bugs.tag", "a"],
+            ["bugs.tag", "c"],
+            ["bugs.q", "crash"],
+          ],
+        }),
+      ).toBe("?utm=x&bugs.tag=a&bugs.tag=c&bugs.q=crash");
+    });
   });
 });
 
