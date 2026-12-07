@@ -304,6 +304,28 @@ describe("createQueryParamsForm", () => {
         }),
       ).toBe("?utm=x&bugs.tag=a&bugs.tag=c&bugs.q=crash");
     });
+
+    it("removes a param outside of schema the form did not submit from a section owned by the form", () => {
+      expect(
+        submit({
+          schema: superhref({ bugs: { q: strCodec() } }),
+          url: "https://example.test/app?bugs.tag=a&bugs.tag=b&utm=x",
+          formOwnedParams: ["bugs"],
+          formInputs: [["bugs.q", "crash"]],
+        }),
+      ).toBe("?utm=x&bugs.q=crash");
+    });
+
+    it("removes a section key the form did not submit when it submits a sibling", () => {
+      expect(
+        submit({
+          schema: sectioned,
+          url: sectionUrl,
+          formOwnedParams: ["bugs"],
+          formInputs: [["bugs.q", "crash"]],
+        }),
+      ).toBe("?panel=bugs&utm=x&bugs.q=crash");
+    });
   });
 });
 

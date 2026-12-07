@@ -39,10 +39,9 @@ export function createQueryParamsForm<S extends SuperhrefSchema>(
         entries,
       );
       const patched = schema.patch(url, formSubmittedValues);
-      const outsideOfSchema = new Set([
-        ...schema.clear(submitted).searchParams.keys(),
-        ...schema.clear(patched).searchParams.keys(),
-      ]);
+      const outsideOfSchema = new Set(
+        schema.clear(submitted).searchParams.keys(),
+      );
 
       return pickPatchedValues(
         patched.searchParams,
@@ -84,7 +83,7 @@ function pickPatchedValues(
   entries: FormDataEntries,
   outsideOfSchema: ReadonlySet<string>,
 ): FormDataPatch {
-  const names = new Set([...entries.map(([name]) => name), ...patched.keys()]);
+  const names = new Set(entries.map(([name]) => name));
   const patch: Record<string, readonly string[]> = {};
   for (const name of names) {
     if (!replaceParams.some((key) => belongsTo(name, key))) continue;
