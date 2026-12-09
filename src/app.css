@@ -1,5 +1,6 @@
 @import "@canonical/styles/layout.css";
 @import "@canonical/svelte-ds-app-launchpad/styles.css";
+@import "@canonical/svelte-ds-global-form/index.css";
 @import "@canonical/launchpad-design-tokens/dist/css/dimension/responsive.css";
 @import "@canonical/launchpad-design-tokens/dist/css/typography/responsive.css";
 @import "@canonical/launchpad-design-tokens/dist/css/opacity/opacity.css";

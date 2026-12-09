@@ -26,6 +26,9 @@ importers:
       '@canonical/svelte-ds-app-launchpad':
         specifier: ^0.48.0
         version: 0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+      '@canonical/svelte-ds-global-form':
+        specifier: ^0.48.0
+        version: 0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@canonical/svelte-icons':
         specifier: ^0.2.0
         version: 0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -248,6 +251,11 @@ packages:
 
   '@canonical/svelte-ds-app@0.48.0':
     resolution: {integrity: sha512-+3+ZgjStxVfeNOT7TZaa9VYEg1zo+XBwsDujais7jJ6K5+c705cw3tIZ+hhzh5pktwWplSppf6idCg69GV4nbA==}
+    peerDependencies:
+      svelte: ^5.47.1
+
+  '@canonical/svelte-ds-global-form@0.48.0':
+    resolution: {integrity: sha512-XN0zztm4EHIiAWlQwoQJY3GXQ24XUToQZVwliZg5OcdkFz2MZsjO6WnWxronuojvqcNub6GoaaYNsk6zcHuxsg==}
     peerDependencies:
       svelte: ^5.47.1
 
@@ -3478,6 +3486,14 @@ snapshots:
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
     transitivePeerDependencies:
       - '@canonical/svelte-icons'
+
+  '@canonical/svelte-ds-global-form@0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+    dependencies:
+      '@canonical/ds-utils': 0.48.0
+      '@canonical/styles': 0.48.0(@canonical/ds-assets@0.48.0)
+      svelte: 5.57.3(@typescript-eslint/types@8.72.1)
+    transitivePeerDependencies:
+      - '@canonical/ds-assets'
 
   '@canonical/svelte-ds-global@0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:

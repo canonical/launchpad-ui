@@ -21,26 +21,25 @@
 </script>
 
 <script lang="ts">
-  import { Button, SearchBox } from "@canonical/svelte-ds-app-launchpad";
-  import { CloseIcon } from "@canonical/svelte-icons";
+  import { Button } from "@canonical/svelte-ds-app-launchpad";
+  import { Field } from "@canonical/svelte-ds-global-form";
+  import { CloseIcon, SearchIcon } from "@canonical/svelte-icons";
   import { onMount } from "svelte";
   import { BookmarkIcon } from "#lib/components/icons/index.js";
   import { QueryParamsForm } from "#lib/launchpad-components/index.js";
-  import type {
-    FilterChangeHandler,
-    SeriesGroups,
-  } from "#lib/modules/filtering/types.js";
+  import type { SeriesGroups } from "#lib/modules/filtering/types.js";
   import { subId } from "#lib/utils/index.js";
   import { getPackagesContext } from "../context.js";
   import { CLEARED_FILTER_PARAMS, QueryParams } from "../superhref.js";
   import MoreFiltersMenu from "./MoreFiltersMenu.svelte";
   import PersonFilterCombobox from "./PersonFilterCombobox.svelte";
-  import PocketFilterMenu from "./PocketFilterMenu.svelte";
-  import SearchModeMenu from "./SearchModeMenu.svelte";
-  import SeriesFilterMenu from "./SeriesFilterMenu.svelte";
   import {
+    MAX_PACKAGES_SEARCH_LENGTH,
     MORE_FILTERS_LABEL,
     PACKAGES_FILTER_REPRESENTATION,
+    POCKET_OPTIONS,
+    SEARCH_MODE_OPTIONS,
+    getSeriesOptions,
   } from "./constants.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
@@ -48,11 +47,8 @@
   const { seriesGroups }: { seriesGroups: SeriesGroups } = $props();
 
   const id = $props.id();
-  const searchModeLabelId = subId(id, "search-mode-label");
   const maintainerLabelId = subId(id, "maintainer-label");
   const signerLabelId = subId(id, "signer-label");
-  const seriesLabelId = subId(id, "series-label");
-  const pocketLabelId = subId(id, "pocket-label");
   const moreFiltersLabelId = subId(id, "more-filters-label");
 
   const context = getPackagesContext();
@@ -69,8 +65,11 @@
     ),
   );
 
-  const submitFilters: FilterChangeHandler<unknown> = (event) =>
+  function submitFilters(
+    event: Event & { currentTarget: HTMLInputElement | HTMLSelectElement },
+  ) {
     event.currentTarget.form?.requestSubmit();
+  }
 
   // With JS the person searches run in the comboboxes and shouldn't stay in the URL
   onMount(() => {
@@ -96,23 +95,35 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
     class="dense"
   >
     <div class="search">
-      <span id={searchModeLabelId} class="visually-hidden"
-        >{PACKAGES_FILTER_REPRESENTATION.match.label}:</span
-      >
-      <SearchModeMenu
+      <Field
+        inputType="select"
         name={filterInputsNames.match}
+        label={PACKAGES_FILTER_REPRESENTATION.match.label}
+        options={SEARCH_MODE_OPTIONS}
         value={queryParams.match}
+        isOptional
         onchange={submitFilters}
-        aria-labelledby={searchModeLabelId}
       />
-      <!-- TODO(DAL): Style the searchbox according to the design -->
-      <SearchBox
+      <Field
+        class="keyword-filter"
+        inputType="text"
         name={filterInputsNames.search}
+        label={PACKAGES_FILTER_REPRESENTATION.search.label}
         value={queryParams.search ?? ""}
+        maxlength={MAX_PACKAGES_SEARCH_LENGTH}
         placeholder="Search"
-        aria-label="Search packages"
-        class="search-box"
-      />
+        isOptional
+      >
+        {#snippet suffix()}
+          <Button
+            type="submit"
+            importance="tertiary"
+            aria-label="Search packages"
+          >
+            {#snippet iconLeft()}<SearchIcon />{/snippet}
+          </Button>
+        {/snippet}
+      </Field>
     </div>
     <div class="filters">
       <div class="filter">
@@ -147,29 +158,26 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
           aria-labelledby={signerLabelId}
         />
       </div>
-      <div class="filter">
-        <span id={seriesLabelId}
-          >{PACKAGES_FILTER_REPRESENTATION.series.label}:</span
-        >
-        <SeriesFilterMenu
-          name={filterInputsNames.series}
-          value={queryParams.series}
-          onchange={submitFilters}
-          aria-labelledby={seriesLabelId}
-          {seriesGroups}
-        />
-      </div>
-      <div class="filter">
-        <span id={pocketLabelId}
-          >{PACKAGES_FILTER_REPRESENTATION.pocket.label}:</span
-        >
-        <PocketFilterMenu
-          name={filterInputsNames.pocket}
-          value={queryParams.pocket}
-          onchange={submitFilters}
-          aria-labelledby={pocketLabelId}
-        />
-      </div>
+      <Field
+        class="filter-select"
+        inputType="select"
+        name={filterInputsNames.series}
+        label={PACKAGES_FILTER_REPRESENTATION.series.label}
+        options={getSeriesOptions(seriesGroups, queryParams.series)}
+        value={queryParams.series ?? ""}
+        isOptional
+        onchange={submitFilters}
+      />
+      <Field
+        class="filter-select"
+        inputType="select"
+        name={filterInputsNames.pocket}
+        label={PACKAGES_FILTER_REPRESENTATION.pocket.label}
+        options={POCKET_OPTIONS}
+        value={queryParams.pocket ?? ""}
+        isOptional
+        onchange={submitFilters}
+      />
       <div class="filter-controls">
         <div class="filter">
           <span id={moreFiltersLabelId} class="visually-hidden"
@@ -256,18 +264,14 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
 
   .search {
     display: flex;
-    align-items: center;
+    align-items: start;
+    gap: var(--dimension-050);
     border-block-end: var(--filters-separator);
     padding-block-start: var(--dimension-050);
 
-    :global {
-      .search-box {
-        flex-grow: 1;
-
-        > input {
-          min-width: 160px;
-        }
-      }
+    :global(.keyword-filter) {
+      flex: 1;
+      min-inline-size: 0;
     }
   }
 
@@ -277,6 +281,15 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
     column-gap: var(--dimension-150);
     padding-block: var(--dimension-050);
     padding-inline-start: var(--dimension-100);
+
+    :global(.filter-select) {
+      grid-column: auto;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--dimension-050);
+
+      --form-label-columns: 1;
+      --form-payload-columns: 2;
+    }
 
     .filter {
       display: flex;
@@ -324,11 +337,8 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
       border-block-end: none;
       flex: none;
 
-      :global {
-        .search-box {
-          flex: none;
-          inline-size: 160px;
-        }
+      :global(.keyword-filter) {
+        inline-size: 160px;
       }
     }
 

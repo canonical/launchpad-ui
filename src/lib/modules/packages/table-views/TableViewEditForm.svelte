@@ -1,23 +1,20 @@
 <script lang="ts">
-  import {
-    Button,
-    Checkbox,
-    TextInput,
-  } from "@canonical/svelte-ds-app-launchpad";
+  import { Button, TextInput } from "@canonical/svelte-ds-app-launchpad";
   import type { TextInputProps } from "@canonical/svelte-ds-app-launchpad";
+  import { Field, Form } from "@canonical/svelte-ds-global-form";
   import * as v from "valibot";
   import type { SeriesGroups } from "#lib/modules/filtering/types.js";
   import { filtersDiffer } from "#lib/modules/filtering/utils.js";
   import { MAX_TABLE_VIEW_NAME_LENGTH } from "#lib/modules/table-views/constants.js";
   import { subId } from "#lib/utils/index.js";
   import PersonFilterCombobox from "../filters/PersonFilterCombobox.svelte";
-  import PocketFilterMenu from "../filters/PocketFilterMenu.svelte";
-  import SearchModeMenu from "../filters/SearchModeMenu.svelte";
-  import SeriesFilterMenu from "../filters/SeriesFilterMenu.svelte";
   import {
     MAX_PACKAGES_SEARCH_LENGTH,
     MORE_FILTERS_LABEL,
     PACKAGES_FILTER_REPRESENTATION,
+    POCKET_OPTIONS,
+    SEARCH_MODE_OPTIONS,
+    getSeriesOptions,
   } from "../filters/constants.js";
   import {
     TableViewEditFormSchema,
@@ -27,6 +24,8 @@
   import type { createTableView, editTableView } from "./table-views.remote.js";
   import { browser } from "$app/env";
   import type { RemoteFormField } from "$app/server";
+
+  const switchFilters = ["ubuntuChange", "allStatuses"] as const;
 
   const {
     form,
@@ -53,12 +52,8 @@
   } = $props();
 
   const id = $props.id();
-  const searchModeLabelId = subId(id, "search-mode-label");
-  const keywordId = subId(id, "keyword");
   const maintainerLabelId = subId(id, "maintainer-label");
   const signerLabelId = subId(id, "signer-label");
-  const seriesLabelId = subId(id, "series-label");
-  const pocketLabelId = subId(id, "pocket-label");
   const nameId = subId(id, "name");
   const moreFiltersLabelId = subId(id, "more-filters-label");
 
@@ -93,7 +88,8 @@
   > = $derived(fields.intent);
 </script>
 
-<form
+<Form
+  class="packages-table-view-edit-form"
   {...form.preflight(TableViewEditFormSchema).enhance(({ fields }) => {
     onstage(v.parse(TableViewSettingsSchema, fields.value()));
   })}
@@ -115,20 +111,22 @@
     TODO: Use fieldset instead of divs once the above issue is fixed.
   -->
   <div class="filter-group" aria-label="Search">
-    <span id={searchModeLabelId}
-      >{PACKAGES_FILTER_REPRESENTATION.match.label}</span
-    >
-    <SearchModeMenu
-      {...fields.filters.match.as("select")}
-      aria-labelledby={searchModeLabelId}
-      position="block-end span-inline-start"
+    <Field
+      inputType="select"
+      {...fields.filters.match.as("select", "contains")}
+      label={PACKAGES_FILTER_REPRESENTATION.match.label}
+      options={SEARCH_MODE_OPTIONS}
+      error={fields.filters.match.issues()?.at(0)?.message}
+      isOptional
     />
 
-    <label for={keywordId}>{PACKAGES_FILTER_REPRESENTATION.search.label}</label>
-    <TextInput
-      id={keywordId}
+    <Field
+      inputType="text"
+      {...fields.filters.search.as("text")}
+      label={PACKAGES_FILTER_REPRESENTATION.search.label}
       maxlength={MAX_PACKAGES_SEARCH_LENGTH}
-      {...fields.filters.search.as("text") as TextInputProps}
+      error={fields.filters.search.issues()?.at(0)?.message}
+      isOptional
     />
   </div>
 
@@ -158,39 +156,40 @@
       position="block-end span-inline-start"
     />
 
-    <span id={seriesLabelId}>{PACKAGES_FILTER_REPRESENTATION.series.label}</span
-    >
-    <SeriesFilterMenu
-      {...fields.filters.series.as("select")}
-      aria-labelledby={seriesLabelId}
-      position="block-end span-inline-start"
-      {seriesGroups}
+    <Field
+      inputType="select"
+      {...fields.filters.series.as("select", "")}
+      label={PACKAGES_FILTER_REPRESENTATION.series.label}
+      options={getSeriesOptions(seriesGroups, fields.filters.series.value())}
+      error={fields.filters.series.issues()?.at(0)?.message}
+      isOptional
     />
 
-    <span id={pocketLabelId}>{PACKAGES_FILTER_REPRESENTATION.pocket.label}</span
-    >
-    <PocketFilterMenu
-      {...fields.filters.pocket.as("select")}
-      aria-labelledby={pocketLabelId}
-      position="block-end span-inline-start"
+    <Field
+      inputType="select"
+      {...fields.filters.pocket.as("select", "")}
+      label={PACKAGES_FILTER_REPRESENTATION.pocket.label}
+      options={POCKET_OPTIONS}
+      error={fields.filters.pocket.issues()?.at(0)?.message}
+      isOptional
     />
 
     <span id={moreFiltersLabelId} class="more-filters-label"
       >{MORE_FILTERS_LABEL}</span
     >
-    <div class="more-filters">
-      <label>
-        <div>
-          <Checkbox {...fields.filters.ubuntuChange.as("checkbox")} />
-        </div>
-        {PACKAGES_FILTER_REPRESENTATION.ubuntuChange.label}
-      </label>
-      <label>
-        <div>
-          <Checkbox {...fields.filters.allStatuses.as("checkbox")} />
-        </div>
-        {PACKAGES_FILTER_REPRESENTATION.allStatuses.label}
-      </label>
+    <div class="more-filters" role="group" aria-labelledby={moreFiltersLabelId}>
+      {#each switchFilters as key (key)}
+        {@const field = fields.filters[key]}
+        {@const checkbox = field.as("checkbox")}
+        <Field
+          inputType="switch"
+          name={checkbox.name}
+          value={checkbox.checked}
+          controlLabel={PACKAGES_FILTER_REPRESENTATION[key].label}
+          error={field.issues()?.at(0)?.message}
+          isOptional
+        />
+      {/each}
     </div>
   </div>
 
@@ -212,10 +211,13 @@
       Confirm
     </Button>
   </div>
-</form>
+</Form>
 
 <style>
-  form {
+  :global(.packages-table-view-edit-form) {
+    --form-label-columns: 1;
+    --form-payload-columns: 2;
+
     display: grid;
     grid-template-columns: 1fr 1fr;
     row-gap: var(--dimension-200);
@@ -254,18 +256,6 @@
       display: flex;
       flex-direction: column;
       gap: var(--dimension-100);
-
-      > label {
-        > div {
-          height: 1lh;
-          display: grid;
-          place-items: center;
-        }
-
-        display: flex;
-        align-items: start;
-        gap: var(--dimension-200);
-      }
     }
 
     .actions {
