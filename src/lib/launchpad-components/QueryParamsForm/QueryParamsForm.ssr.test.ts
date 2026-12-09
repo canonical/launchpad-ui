@@ -107,6 +107,8 @@ describe("QueryParamsForm SSR", () => {
 
     expect(Array.from(form.classList)).toEqual([
       "ds",
+      "form",
+      "subgrid",
       "query-params-form",
       "test-class",
     ]);

@@ -5,6 +5,7 @@
     TextInput,
   } from "@canonical/svelte-ds-app-launchpad";
   import type { TextInputProps } from "@canonical/svelte-ds-app-launchpad";
+  import { Form } from "@canonical/svelte-ds-global-form";
   import * as v from "valibot";
   import type { SeriesGroups } from "#lib/modules/filtering/types.js";
   import { filtersDiffer } from "#lib/modules/filtering/utils.js";
@@ -93,7 +94,8 @@
   > = $derived(fields.intent);
 </script>
 
-<form
+<Form
+  class="packages-table-view-edit-form"
   {...form.preflight(TableViewEditFormSchema).enhance(({ fields }) => {
     onstage(v.parse(TableViewSettingsSchema, fields.value()));
   })}
@@ -212,10 +214,10 @@
       Confirm
     </Button>
   </div>
-</form>
+</Form>
 
 <style>
-  form {
+  :global(.packages-table-view-edit-form) {
     display: grid;
     grid-template-columns: 1fr 1fr;
     row-gap: var(--dimension-200);

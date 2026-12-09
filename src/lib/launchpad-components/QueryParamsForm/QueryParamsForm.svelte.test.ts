@@ -181,6 +181,8 @@ describe("QueryParamsForm component", () => {
 
     expect(Array.from(formOf(screen).classList)).toEqual([
       "ds",
+      "form",
+      "subgrid",
       "query-params-form",
       "test-class",
     ]);
