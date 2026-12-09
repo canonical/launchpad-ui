@@ -17,29 +17,17 @@
     TriagedIcon,
   } from "@canonical/svelte-icons";
   import BugSummary from "./BugSummary.svelte";
+  import { getSeriesBugCounts } from "./bugs.remote";
 
-  let { allBugsHref }: { allBugsHref: string } = $props();
+  let {
+    allBugsHref,
+    distro,
+    series,
+  }: { allBugsHref: string; distro: string; series: string } = $props();
 
-  // TODO: Replace the hardcoded counts with actual data fetched from the API (https://warthogs.atlassian.net/browse/LP-4818)
-  const counts = {
-    critical: 4,
-    high: 36,
-    medium: 61,
-    low: 8,
-    wishlist: 4,
-    unknown: 0,
-    undecided: 75,
-    new: 211,
-    confirmed: 33,
-    triaged: 29,
-    inProgress: 58,
-    fixCommitted: 75,
-    deferred: 1,
-    incompleteWithResponse: 9,
-    incompleteWithoutResponse: 1,
-  };
+  const counts = $derived(await getSeriesBugCounts({ distro, series }));
 
-  const importanceRows = [
+  const importanceRows = $derived([
     {
       label: "Critical",
       count: counts.critical,
@@ -67,9 +55,9 @@
     { label: "Wishlist", count: counts.wishlist, icon: PriorityNegligibleIcon },
     { label: "Unknown", count: counts.unknown, icon: PriorityUnknownIcon },
     { label: "Undecided", count: counts.undecided, icon: PriorityUnknownIcon },
-  ];
+  ]);
 
-  const statusRows = [
+  const statusRows = $derived([
     { label: "New", count: counts.new, icon: HelpIcon },
     { label: "Confirmed", count: counts.confirmed, icon: ConfirmedIcon },
     { label: "Triaged", count: counts.triaged, icon: TriagedIcon },
@@ -90,7 +78,7 @@
       count: counts.incompleteWithoutResponse,
       icon: NoCommentsIcon,
     },
-  ];
+  ]);
 </script>
 
 <section class="series-bugs subgrid" aria-labelledby="bugs-heading">

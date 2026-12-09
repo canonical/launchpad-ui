@@ -1,25 +1,73 @@
 import { LaunchpadApiError } from "@canonical/launchpad-client";
 import { error } from "@sveltejs/kit";
 import * as v from "valibot";
-import { distroSeriesSchema } from "#lib/schemas/index.js";
+import {
+  createSortingSchema,
+  distroSeriesSchema,
+  paginationSchema,
+} from "#lib/schemas/index.js";
 import { launchpadClient } from "#lib/server/launchpad/client.js";
-import { bugTaskCountsSchema } from "./api.schema.js";
+import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
+import {
+  bugTaskCountsSchema,
+  bugTaskSearchResultsSchema,
+  bugTaskSearchTotalSchema,
+} from "./api.schema.js";
+import { SORTABLE_BUGS_TABLE_COLUMNS } from "./constants.js";
+import { ParsedBugsFiltersSchema } from "./filters/schema.js";
 import { query } from "$app/server";
+
+const getSeriesBugsArgsSchema = v.intersect([
+  distroSeriesSchema,
+  paginationSchema,
+  createSortingSchema(SORTABLE_BUGS_TABLE_COLUMNS),
+  ParsedBugsFiltersSchema,
+]);
 
 export const getSeriesBugCounts = query(
   distroSeriesSchema,
   async ({ distro, series }) => {
     try {
-      const unresolvedBugTasks =
-        await launchpadClient.distroSeries.series.searchTasksCounts(
-          { path: { distribution: distro, series } },
-          { decode: (value) => v.parse(bugTaskCountsSchema, value) },
-        );
+      const [counts, incompleteWithResponseCounts] = await Promise.all([
+        launchpadClient.distroSeries.series.searchTasksCounts(
+          {
+            path: { distribution: distro, series },
+          },
+          {
+            decode: (value) => v.parse(bugTaskCountsSchema, value),
+          },
+        ),
+        launchpadClient.distroSeries.series.searchTasksCounts(
+          {
+            path: { distribution: distro, series },
+            query: { status: "Incomplete (with response)" },
+          },
+          {
+            decode: (value) => v.parse(bugTaskCountsSchema, value),
+          },
+        ),
+      ]);
+      const incompleteWithResponse = incompleteWithResponseCounts.data.total;
+
+      const { by_importance: importance, by_status: status } = counts.data;
 
       return {
-        open: unresolvedBugTasks.data.total,
-        critical: unresolvedBugTasks.data.by_importance.CRITICAL,
-        inProgress: unresolvedBugTasks.data.by_status.INPROGRESS,
+        open: counts.data.total,
+        critical: importance.CRITICAL,
+        high: importance.HIGH,
+        medium: importance.MEDIUM,
+        low: importance.LOW,
+        wishlist: importance.WISHLIST,
+        unknown: importance.UNKNOWN,
+        undecided: importance.UNDECIDED,
+        new: status.NEW,
+        confirmed: status.CONFIRMED,
+        triaged: status.TRIAGED,
+        inProgress: status.INPROGRESS,
+        fixCommitted: status.FIXCOMMITTED,
+        deferred: status.DEFERRED,
+        incompleteWithResponse,
+        incompleteWithoutResponse: status.INCOMPLETE - incompleteWithResponse,
       };
     } catch (requestError) {
       if (
@@ -30,6 +78,72 @@ export const getSeriesBugCounts = query(
       }
       console.error("Failed to load series bug counts", requestError);
       error(503, "Couldn't load bug counts from Launchpad. Try again shortly.");
+    }
+  },
+);
+
+export const getSeriesBugs = query(
+  getSeriesBugsArgsSchema,
+  async ({ distro, series, page, size, sortKey, sortOrder, ...filters }) => {
+    try {
+      const path = { distribution: distro, series };
+      const orderBy =
+        sortKey === null || sortOrder === "none"
+          ? "-datecreated"
+          : `${sortOrder === "descending" ? "-" : ""}${sortKey}`;
+      const launchpadFilters = {
+        assignee: launchpadUrl("~", filters.assignedTo),
+        bug_subscriber: launchpadUrl("~", filters.subscribedBy),
+        tags: filters.tag,
+      };
+      const [bugTasks, total] = await Promise.all([
+        launchpadClient.distroSeries.series.searchTasks(
+          {
+            path,
+            query: {
+              ...launchpadFilters,
+              order_by: orderBy,
+              "ws.start": (page - 1) * size,
+              "ws.size": size,
+            },
+          },
+          {
+            decode: (value) => v.parse(bugTaskSearchResultsSchema, value),
+          },
+        ),
+        launchpadClient.distroSeries.series.searchTasks(
+          {
+            path,
+            query: { ...launchpadFilters, "ws.show": "total_size" },
+          },
+          {
+            decode: (value) => v.parse(bugTaskSearchTotalSchema, value),
+          },
+        ),
+      ]);
+
+      return {
+        total: total.data,
+        page,
+        size,
+        items: bugTasks.data.entries.map((task) => ({
+          id: task.bug_link?.split("/").at(-1) ?? "",
+          href: task.web_link,
+          title: task.title,
+          affects: task.bug_target_display_name,
+          importance: task.importance,
+          status: task.status,
+        })),
+      };
+    } catch (requestError) {
+      if (
+        requestError instanceof LaunchpadApiError &&
+        requestError.status === 404
+      ) {
+        error(404, "Series not found");
+      }
+      console.error("Failed to load series bugs", requestError);
+      error(503, "Couldn't load bugs from Launchpad. Try again shortly.");
     }
   },
 );

@@ -57,11 +57,26 @@
       </div>
 
       {#if params.pillar === "ubuntu"}
-        <SeriesBugs allBugsHref={links.bugs} />
+        <svelte:boundary>
+          <SeriesBugs
+            allBugsHref={links.bugs}
+            distro={params.pillar}
+            series={params.series}
+          />
+          {#snippet failed(error)}
+            <p class="error-row" role="alert">
+              {isHttpError(error)
+                ? error.body.message
+                : error instanceof Error
+                  ? error.message
+                  : "Couldn't load Ubuntu bug counts."}
+            </p>
+          {/snippet}
+        </svelte:boundary>
         <svelte:boundary>
           <SeriesImages pillar={params.pillar} series={params.series} />
           {#snippet failed(error)}
-            <p class="images-error" role="alert">
+            <p class="error-row" role="alert">
               {isHttpError(error)
                 ? error.body.message
                 : error instanceof Error
@@ -80,7 +95,7 @@
     --grid-column-gap: var(--space-300);
   }
 
-  .images-error {
+  .error-row {
     grid-column: 1 / -1;
   }
 
