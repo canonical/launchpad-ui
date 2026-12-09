@@ -2,6 +2,7 @@ import { LaunchpadApiError } from "@canonical/launchpad-client";
 import * as v from "valibot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
+import * as launchpadSortOrder from "#lib/utils/launchpad/toLaunchpadSortOrder.js";
 import { getSeriesBugCounts, getSeriesBugs } from "./bugs.remote.js";
 
 vi.mock("$app/server", () => ({
@@ -90,246 +91,240 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("series bug counts query", () => {
-  it("gets totals and also gets incomplete with response, then aggregates the 2", async () => {
-    const incompleteWithResponse = {
-      ...taskCounts,
-      total: 1,
-      by_status: { ...taskCounts.by_status, INCOMPLETE: 1 },
-    };
-    searchTasksCounts
-      .mockResolvedValueOnce({ data: taskCounts })
-      .mockResolvedValueOnce({ data: incompleteWithResponse });
+describe("bugs remote functions load a series' bugs from Launchpad", () => {
+  describe("getSeriesBugCounts summarises open bugs by status and importance", () => {
+    it("returns bug counts with separate totals for incomplete bugs with and without responses", async () => {
+      const incompleteWithResponse = {
+        ...taskCounts,
+        total: 1,
+        by_status: { ...taskCounts.by_status, INCOMPLETE: 1 },
+      };
+      searchTasksCounts
+        .mockResolvedValueOnce({ data: taskCounts })
+        .mockResolvedValueOnce({ data: incompleteWithResponse });
 
-    await expect(getSeriesBugCounts(series)).resolves.toEqual({
-      open: 10,
-      critical: 1,
-      high: 1,
-      medium: 2,
-      low: 1,
-      wishlist: 1,
-      unknown: 0,
-      undecided: 4,
-      new: 1,
-      confirmed: 1,
-      triaged: 1,
-      inProgress: 1,
-      fixCommitted: 2,
-      deferred: 1,
-      incompleteWithResponse: 1,
-      incompleteWithoutResponse: 1,
+      await expect(getSeriesBugCounts(series)).resolves.toEqual({
+        open: 10,
+        critical: 1,
+        high: 1,
+        medium: 2,
+        low: 1,
+        wishlist: 1,
+        unknown: 0,
+        undecided: 4,
+        new: 1,
+        confirmed: 1,
+        triaged: 1,
+        inProgress: 1,
+        fixCommitted: 2,
+        deferred: 1,
+        incompleteWithResponse: 1,
+        incompleteWithoutResponse: 1,
+      });
+      expect(searchTasksCounts).toHaveBeenNthCalledWith(
+        1,
+        {
+          path: { distribution: "ubuntu", series: "resolute" },
+        },
+        { decode: expect.any(Function) },
+      );
+      expect(searchTasksCounts).toHaveBeenNthCalledWith(
+        2,
+        {
+          path: { distribution: "ubuntu", series: "resolute" },
+          query: { status: "Incomplete (with response)" },
+        },
+        { decode: expect.any(Function) },
+      );
     });
-    expect(searchTasksCounts).toHaveBeenNthCalledWith(
-      1,
-      {
-        path: { distribution: "ubuntu", series: "resolute" },
-      },
-      { decode: expect.any(Function) },
-    );
-    expect(searchTasksCounts).toHaveBeenNthCalledWith(
-      2,
-      {
-        path: { distribution: "ubuntu", series: "resolute" },
-        query: { status: "Incomplete (with response)" },
-      },
-      { decode: expect.any(Function) },
-    );
   });
-});
 
-describe("series bug listing query", () => {
-  it("fetches results and totals with every filter", async () => {
-    searchTasks
-      .mockResolvedValueOnce({ data: { entries: [bugTask] } })
-      .mockResolvedValueOnce({ data: 42 });
+  describe("getSeriesBugs returns one page of bugs with the total count", () => {
+    it("returns a page of bugs and the total count while forwarding filters, pagination and sorting to Launchpad", async () => {
+      searchTasks
+        .mockResolvedValueOnce({ data: { entries: [bugTask] } })
+        .mockResolvedValueOnce({ data: 42 });
 
-    await expect(
-      getSeriesBugs({
-        ...listArgs,
+      await expect(
+        getSeriesBugs({
+          ...listArgs,
+          page: 2,
+          size: 50,
+          sortKey: "importance",
+          sortOrder: "descending",
+          assignedTo: "qa-user",
+          subscribedBy: "team-user",
+          tag: "apport-bug",
+        }),
+      ).resolves.toEqual({
+        total: 42,
         page: 2,
         size: 50,
-        sortKey: "importance",
+        items: [
+          {
+            id: "101",
+            href: bugTask.web_link,
+            title: bugTask.title,
+            affects: bugTask.bug_target_display_name,
+            importance: bugTask.importance,
+            status: bugTask.status,
+          },
+        ],
+      });
+      expectTasksCall({
+        assignee: launchpadUrl("~", "qa-user"),
+        bug_subscriber: launchpadUrl("~", "team-user"),
+        tags: "apport-bug",
+        order_by: "-importance",
+        "ws.start": 50,
+        "ws.size": 50,
+      });
+      expectTasksCall({
+        assignee: launchpadUrl("~", "qa-user"),
+        bug_subscriber: launchpadUrl("~", "team-user"),
+        tags: "apport-bug",
+        "ws.show": "total_size",
+      });
+    });
+
+    it("uses default pagination and -datecreated ordering when no pagination or sorting args are specified", async () => {
+      searchTasks
+        .mockResolvedValueOnce({ data: { entries: [] } })
+        .mockResolvedValueOnce({ data: 0 });
+
+      await getSeriesBugs(listArgs);
+      expectTasksCall({
+        order_by: "-datecreated",
+        "ws.start": 0,
+        "ws.size": 25,
+      });
+      expectTasksCall({
+        "ws.show": "total_size",
+      });
+    });
+
+    it("transforms sorting for the Launchpad query", async () => {
+      const transform = vi.spyOn(launchpadSortOrder, "toLaunchpadSortOrder");
+      searchTasks
+        .mockResolvedValueOnce({ data: { entries: [] } })
+        .mockResolvedValueOnce({ data: 0 });
+
+      await getSeriesBugs({
+        ...listArgs,
+        sortKey: "status",
         sortOrder: "descending",
-        assignedTo: "qa-user",
-        subscribedBy: "team-user",
-        tag: "apport-bug",
-      }),
-    ).resolves.toEqual({
-      total: 42,
-      page: 2,
-      size: 50,
-      items: [
-        {
-          id: "101",
-          href: bugTask.web_link,
-          title: bugTask.title,
-          affects: bugTask.bug_target_display_name,
-          importance: bugTask.importance,
-          status: bugTask.status,
-        },
-      ],
+      });
+      expect(transform).toHaveBeenCalledExactlyOnceWith(
+        "status",
+        "descending",
+        "-datecreated",
+      );
+      expectTasksCall({ order_by: "-status" });
     });
-    expectTasksCall({
-      assignee: launchpadUrl("~", "qa-user"),
-      bug_subscriber: launchpadUrl("~", "team-user"),
-      tags: "apport-bug",
-      order_by: "-importance",
-      "ws.start": 50,
-      "ws.size": 50,
+
+    it.each([
+      { assignedTo: undefined },
+      { subscribedBy: undefined },
+      { tag: undefined },
+    ])("does not apply filters when they are unset: %j", async (filters) => {
+      searchTasks
+        .mockResolvedValueOnce({ data: { entries: [] } })
+        .mockResolvedValueOnce({ data: 0 });
+
+      await getSeriesBugs({ ...listArgs, ...filters });
+      expectTasksCall({
+        order_by: "-datecreated",
+        "ws.start": 0,
+        "ws.size": 25,
+      });
     });
-    expectTasksCall({
-      assignee: launchpadUrl("~", "qa-user"),
-      bug_subscriber: launchpadUrl("~", "team-user"),
-      tags: "apport-bug",
-      "ws.show": "total_size",
-    });
-  });
 
-  it("uses default pagination and newest-first with no filters", async () => {
-    searchTasks
-      .mockResolvedValueOnce({ data: { entries: [] } })
-      .mockResolvedValueOnce({ data: 0 });
+    it.each([
+      { assignedTo: "qa-user" },
+      { subscribedBy: "team-user" },
+      { assignedTo: "qa-user", subscribedBy: undefined },
+      { assignedTo: undefined, subscribedBy: "team-user" },
+      { assignedTo: "qa-user", subscribedBy: "team-user" },
+      { assignedTo: "qa-user", subscribedBy: "qa-user-other" },
+      { assignedTo: "ubuntu-team", subscribedBy: "qa-user" },
+    ] as const)(
+      "applies person filters independently of each other: %j",
+      async (filters) => {
+        searchTasks
+          .mockResolvedValueOnce({ data: { entries: [] } })
+          .mockResolvedValueOnce({ data: 0 });
 
-    await getSeriesBugs(listArgs);
-    expectTasksCall({
-      order_by: "-datecreated",
-      "ws.start": 0,
-      "ws.size": 25,
-    });
-    expectTasksCall({
-      "ws.show": "total_size",
-    });
-  });
-
-  it.each([
-    { assignedTo: undefined },
-    { subscribedBy: undefined },
-    { tag: undefined },
-  ])("omits unset filters: %j", async (filters) => {
-    searchTasks
-      .mockResolvedValueOnce({ data: { entries: [] } })
-      .mockResolvedValueOnce({ data: 0 });
-
-    await getSeriesBugs({ ...listArgs, ...filters });
-    expectTasksCall({
-      order_by: "-datecreated",
-      "ws.start": 0,
-      "ws.size": 25,
-    });
-  });
-
-  it.each([
-    { assignedTo: "qa-user" },
-    { subscribedBy: "team-user" },
-    { assignedTo: "qa-user", subscribedBy: undefined },
-    { assignedTo: undefined, subscribedBy: "team-user" },
-    { assignedTo: "qa-user", subscribedBy: "team-user" },
-    { assignedTo: "qa-user", subscribedBy: "qa-user-other" },
-    { assignedTo: "ubuntu-team", subscribedBy: "qa-user" },
-  ] as const)("keeps person filters independent: %j", async (filters) => {
-    searchTasks
-      .mockResolvedValueOnce({ data: { entries: [] } })
-      .mockResolvedValueOnce({ data: 0 });
-
-    await getSeriesBugs({ ...listArgs, ...filters });
-    expectTasksCall({
-      assignee: filters.assignedTo
-        ? launchpadUrl("~", filters.assignedTo)
-        : undefined,
-      bug_subscriber: filters.subscribedBy
-        ? launchpadUrl("~", filters.subscribedBy)
-        : undefined,
-    });
-  });
-
-  it.each([
-    { assignedTo: "" },
-    { assignedTo: "x" },
-    { assignedTo: "Bad Name" },
-    { subscribedBy: "" },
-    { subscribedBy: "x" },
-    { subscribedBy: "-invalid" },
-    { page: 0 },
-    { page: 1.5 },
-    { size: 0 },
-    { size: 101 },
-  ] as const)("rejects invalid arguments before fetching: %j", async (args) => {
-    await expect(
-      getSeriesBugs({ ...listArgs, ...args }),
-    ).rejects.toBeInstanceOf(v.ValiError);
-    expect(searchTasks).not.toHaveBeenCalled();
-  });
-
-  it("preserves a successful empty response", async () => {
-    searchTasks
-      .mockResolvedValueOnce({ data: { entries: [] } })
-      .mockResolvedValueOnce({ data: 0 });
-
-    await expect(getSeriesBugs(listArgs)).resolves.toEqual({
-      total: 0,
-      page: 1,
-      size: 25,
-      items: [],
-    });
-  });
-
-  it("logs API errors and throws a service error", async () => {
-    const failure = new Error("Connection failed");
-    searchTasks.mockRejectedValue(failure);
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    await expect(getSeriesBugs(listArgs)).rejects.toMatchObject({
-      status: 503,
-      body: {
-        message: "Couldn't load bugs from Launchpad. Try again shortly.",
+        await getSeriesBugs({ ...listArgs, ...filters });
+        expectTasksCall({
+          assignee: filters.assignedTo
+            ? launchpadUrl("~", filters.assignedTo)
+            : undefined,
+          bug_subscriber: filters.subscribedBy
+            ? launchpadUrl("~", filters.subscribedBy)
+            : undefined,
+        });
       },
-    });
-    expect(log).toHaveBeenCalledWith("Failed to load series bugs", failure);
-  });
+    );
 
-  it("logs 404 and throws without retrying", async () => {
-    const response = new Response(null, { status: 404 });
-    const failure = new LaunchpadApiError(response, undefined);
-    searchTasks.mockRejectedValue(failure);
-    const log = vi.spyOn(console, "error").mockImplementation(() => {});
-
-    await expect(getSeriesBugs(listArgs)).rejects.toMatchObject({
-      status: 404,
-      body: { message: "Series not found" },
-    });
-    expect(log).not.toHaveBeenCalled();
-  });
-
-  describe("sorting", () => {
     it.each([
-      [null, "none"],
-      [null, "ascending"],
-      [null, "descending"],
-    ] as const)("uses newest-first for %s %s", async (sortKey, sortOrder) => {
+      { assignedTo: "" },
+      { assignedTo: "x" },
+      { assignedTo: "Bad Name" },
+      { subscribedBy: "" },
+      { subscribedBy: "x" },
+      { subscribedBy: "-invalid" },
+      { page: 0 },
+      { page: 1.5 },
+      { size: 0 },
+      { size: 101 },
+    ] as const)(
+      "rejects invalid arguments before before calling Launchpad: %j",
+      async (args) => {
+        await expect(
+          getSeriesBugs({ ...listArgs, ...args }),
+        ).rejects.toBeInstanceOf(v.ValiError);
+        expect(searchTasks).not.toHaveBeenCalled();
+      },
+    );
+
+    it("returns an empty page when Launchpad finds no bugs", async () => {
       searchTasks
         .mockResolvedValueOnce({ data: { entries: [] } })
         .mockResolvedValueOnce({ data: 0 });
 
-      await getSeriesBugs({ ...listArgs, sortKey, sortOrder });
-      expectTasksCall({ order_by: "-datecreated" });
+      await expect(getSeriesBugs(listArgs)).resolves.toEqual({
+        total: 0,
+        page: 1,
+        size: 25,
+        items: [],
+      });
     });
 
-    it.each([
-      ["id", "ascending", "id"],
-      ["id", "descending", "-id"],
-      ["title", "ascending", "title"],
-      ["title", "descending", "-title"],
-      ["importance", "ascending", "importance"],
-      ["importance", "descending", "-importance"],
-      ["status", "ascending", "status"],
-      ["status", "descending", "-status"],
-    ] as const)("sorts by %s %s", async (sortKey, sortOrder, expectedOrder) => {
-      searchTasks
-        .mockResolvedValueOnce({ data: { entries: [] } })
-        .mockResolvedValueOnce({ data: 0 });
+    it("logs unexpected errors and throws a 503 error", async () => {
+      const failure = new Error("Connection failed");
+      searchTasks.mockRejectedValue(failure);
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
 
-      await getSeriesBugs({ ...listArgs, sortKey, sortOrder });
-      expectTasksCall({ order_by: expectedOrder });
+      await expect(getSeriesBugs(listArgs)).rejects.toMatchObject({
+        status: 503,
+        body: {
+          message: "Couldn't load bugs from Launchpad. Try again shortly.",
+        },
+      });
+      expect(log).toHaveBeenCalledWith("Failed to load series bugs", failure);
+    });
+
+    it("throws a 404 error without logging when the series is not found", async () => {
+      const response = new Response(null, { status: 404 });
+      const failure = new LaunchpadApiError(response, undefined);
+      searchTasks.mockRejectedValue(failure);
+      const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      await expect(getSeriesBugs(listArgs)).rejects.toMatchObject({
+        status: 404,
+        body: { message: "Series not found" },
+      });
+      expect(log).not.toHaveBeenCalled();
     });
   });
 });

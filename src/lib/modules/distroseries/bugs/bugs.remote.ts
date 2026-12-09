@@ -8,6 +8,7 @@ import {
 } from "#lib/schemas/index.js";
 import { launchpadClient } from "#lib/server/launchpad/client.js";
 import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
+import { toLaunchpadSortOrder } from "#lib/utils/launchpad/toLaunchpadSortOrder.js";
 import {
   bugTaskCountsSchema,
   bugTaskSearchResultsSchema,
@@ -87,10 +88,7 @@ export const getSeriesBugs = query(
   async ({ distro, series, page, size, sortKey, sortOrder, ...filters }) => {
     try {
       const path = { distribution: distro, series };
-      const orderBy =
-        sortKey === null || sortOrder === "none"
-          ? "-datecreated"
-          : `${sortOrder === "descending" ? "-" : ""}${sortKey}`;
+      const orderBy = toLaunchpadSortOrder(sortKey, sortOrder, "-datecreated");
       const launchpadFilters = {
         assignee: launchpadUrl("~", filters.assignedTo),
         bug_subscriber: launchpadUrl("~", filters.subscribedBy),

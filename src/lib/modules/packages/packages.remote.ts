@@ -9,6 +9,7 @@ import {
 } from "#lib/schemas/index.js";
 import { launchpadClient } from "#lib/server/launchpad/client.js";
 import { launchpadUrl } from "#lib/server/launchpad/launchpadUrl.js";
+import { toLaunchpadSortOrder } from "#lib/utils/launchpad/toLaunchpadSortOrder.js";
 import { sourcePackageListSchema } from "./api.schema.js";
 import { MAX_BINARY_NAMES } from "./constants.js";
 import { SORTABLE_PACKAGES_COLUMNS } from "./superhref.js";
@@ -41,11 +42,11 @@ export const getSourcePackages = query(
             query: {
               page: String(page),
               page_size: String(size),
-              order_by: JSON.stringify([
-                sortKey === null || sortOrder === "none"
-                  ? "-date_created"
-                  : `${sortOrder === "descending" ? "-" : ""}${SORT_KEYS[sortKey]}`,
-              ]),
+              order_by: toLaunchpadSortOrder(
+                sortKey === null ? null : SORT_KEYS[sortKey],
+                sortOrder,
+                "-date_created",
+              ),
               include_binaries: "true",
               binary_names_limit: String(MAX_BINARY_NAMES),
               status: JSON.stringify(

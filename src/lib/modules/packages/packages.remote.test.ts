@@ -2,6 +2,7 @@ import { LaunchpadApiError } from "@canonical/launchpad-client";
 import * as v from "valibot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DEFAULT_PACKAGES_FILTERS } from "#lib/modules/packages/filters/constants.js";
+import * as launchpadSortOrder from "#lib/utils/launchpad/toLaunchpadSortOrder.js";
 import { MAX_BINARY_NAMES } from "./constants.js";
 import { getSourcePackages } from "./packages.remote.js";
 import { packageListing } from "./test.fixtures.js";
@@ -81,7 +82,7 @@ describe("package listing query", () => {
           ]),
           page: "3",
           page_size: "50",
-          order_by: JSON.stringify(["-date_created"]),
+          order_by: "-date_created",
           include_binaries: "true",
           binary_names_limit: String(MAX_BINARY_NAMES),
         },
@@ -106,13 +107,30 @@ describe("package listing query", () => {
           status: JSON.stringify(["Pending", "Published"]),
           page: "1",
           page_size: "25",
-          order_by: JSON.stringify(["-date_created"]),
+          order_by: "-date_created",
           include_binaries: "true",
           binary_names_limit: String(MAX_BINARY_NAMES),
         },
       },
       { decode: expect.any(Function) },
     );
+  });
+
+  it("transforms the mapped sort key for the Launchpad query", async () => {
+    const transform = vi.spyOn(launchpadSortOrder, "toLaunchpadSortOrder");
+
+    await getSourcePackages({
+      ...listArgs,
+      sortKey: "source-package",
+      sortOrder: "descending",
+    });
+
+    expect(transform).toHaveBeenCalledExactlyOnceWith(
+      "source_package_name",
+      "descending",
+      "-date_created",
+    );
+    expectQuery({ order_by: "-source_package_name" });
   });
 
   it.each([
@@ -251,37 +269,5 @@ describe("package listing query", () => {
     });
     expect(log).toHaveBeenCalledWith("Failed to load source packages", failure);
     expect(getSourcePackageList).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe("package sorting", () => {
-  describe.each([
-    ["without a search", {}],
-    ["with partial search", { search: "fire", match: "contains" }],
-    ["with exact search", { search: "firefox", match: "exact" }],
-  ] as const)("%s", (_, filters) => {
-    it.each([
-      [null, "none"],
-      [null, "ascending"],
-      [null, "descending"],
-      ["series", "none"],
-    ] as const)("uses newest-first for %s %s", async (sortKey, sortOrder) => {
-      await getSourcePackages({ ...listArgs, ...filters, sortKey, sortOrder });
-      expectQuery({ order_by: JSON.stringify(["-date_created"]) });
-    });
-
-    it.each([
-      ["source-package", "ascending", "source_package_name"],
-      ["source-package", "descending", "-source_package_name"],
-      ["series", "ascending", "series"],
-      ["series", "descending", "-series"],
-      ["pocket", "ascending", "pocket"],
-      ["pocket", "descending", "-pocket"],
-      ["status", "ascending", "status"],
-      ["status", "descending", "-status"],
-    ] as const)("sorts by %s %s", async (sortKey, sortOrder, expectedOrder) => {
-      await getSourcePackages({ ...listArgs, ...filters, sortKey, sortOrder });
-      expectQuery({ order_by: JSON.stringify([expectedOrder]) });
-    });
   });
 });
