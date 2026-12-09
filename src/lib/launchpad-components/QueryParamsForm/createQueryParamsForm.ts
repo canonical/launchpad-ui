@@ -1,4 +1,5 @@
 import type {
+  SuperhrefParsed,
   SuperhrefPatchInput,
   SuperhrefSchema,
 } from "@canonical/superhref";
@@ -32,58 +33,66 @@ export function createQueryParamsForm<S extends SuperhrefSchema>(
       );
 
       const parsed = schema.parse(submitted);
-      const payload = replaceParams.reduce(
-        (acc, key) => {
-          const [prefix, suffix] = key.split(".");
-          const value = entries.some(([name]) => belongsTo(name, key))
-            ? suffix
-              ? parsed[prefix][suffix]
-              : parsed[prefix]
-            : null;
+      const formSubmittedValues = pickFormSubmittedValues(
+        parsed,
+        replaceParams,
+        entries,
+      );
+      const patched = schema.patch(url, formSubmittedValues);
+      const outsideOfSchema = new Set(
+        schema.clear(submitted).searchParams.keys(),
+      );
 
-          if (suffix) {
-            acc[prefix] = acc[prefix] ?? {};
-            acc[prefix][suffix] = value;
-          } else acc[prefix] = value;
-          return acc;
-        },
-        {} as Record<string, Record<string, unknown>>,
-      ) as SuperhrefPatchInput<S>;
-
-      const patched = schema.patch(url, payload).searchParams;
-      const names = new Set([
-        ...entries.map(([name]) => name),
-        ...patched.keys(),
-      ]);
-      const patch: Record<string, readonly string[]> = {};
-      for (const name of names) {
-        if (!replaceParams.some((key) => belongsTo(name, key))) continue;
-        const values = patched.getAll(name);
-        if (!valuesMatch(valuesOf(entries, name), values)) {
-          patch[name] = values;
-        }
-      }
-      return patch;
+      return pickPatchedValues(
+        patched.searchParams,
+        replaceParams,
+        entries,
+        outsideOfSchema,
+      );
     },
   };
 }
 
+function pickFormSubmittedValues<S extends SuperhrefSchema>(
+  parsed: SuperhrefParsed<S>,
+  replaceParams: readonly QueryParam<S>[],
+  entries: FormDataEntries,
+): SuperhrefPatchInput<S> {
+  return replaceParams.reduce(
+    (acc, key) => {
+      const [prefix, suffix] = key.split(".");
+      const value = entries.some(([name]) => belongsTo(name, key))
+        ? suffix
+          ? parsed[prefix][suffix]
+          : parsed[prefix]
+        : null;
+
+      if (suffix) {
+        acc[prefix] = acc[prefix] ?? {};
+        acc[prefix][suffix] = value;
+      } else acc[prefix] = value;
+      return acc;
+    },
+    {} as Record<string, Record<string, unknown>>,
+  ) as SuperhrefPatchInput<S>;
+}
+
+function pickPatchedValues(
+  patched: URLSearchParams,
+  replaceParams: readonly string[],
+  entries: FormDataEntries,
+  outsideOfSchema: ReadonlySet<string>,
+): FormDataPatch {
+  const names = new Set(entries.map(([name]) => name));
+  const patch: Record<string, readonly string[]> = {};
+  for (const name of names) {
+    if (!replaceParams.some((key) => belongsTo(name, key))) continue;
+    if (outsideOfSchema.has(name)) continue;
+    patch[name] = patched.getAll(name);
+  }
+  return patch;
+}
+
 function belongsTo(name: string, key: string): boolean {
   return name === key || name.startsWith(`${key}.`);
-}
-
-function valuesOf(entries: FormDataEntries, name: string): string[] {
-  return entries.flatMap(([entryName, value]) =>
-    entryName === name ? [value] : [],
-  );
-}
-
-function valuesMatch(
-  current: readonly string[],
-  values: readonly string[],
-): boolean {
-  return (
-    values.length === current.length &&
-    values.every((value, index) => value === current[index])
-  );
 }
