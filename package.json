@@ -82,6 +82,7 @@
     "@canonical/superhref": "^0.1.0",
     "@canonical/svelte-ds-app": "^0.48.0",
     "@canonical/svelte-ds-app-launchpad": "^0.48.0",
+    "@canonical/svelte-ds-global-form": "^0.51.0",
     "@canonical/svelte-icons": "^0.2.0",
     "@floating-ui/dom": "^1.7.6",
     "markdown-actions": "^1.2.0",

@@ -108,7 +108,7 @@ describe("ManageViewsSidePanel", () => {
     await editName(screen, "Noble", "Noble 2");
     await screen.getByRole("button", { name: "Delete Resolute" }).click();
     navigate(hrefOf(screen.getByRole("link", { name: "Add new view" })));
-    await screen.getByRole("textbox", { name: "* View name" }).fill("Mine");
+    await screen.getByRole("textbox", { name: /^View name/ }).fill("Mine");
     await screen.getByRole("button", { name: "Confirm" }).click();
     await screen.getByRole("button", { name: "Save" }).click();
 
@@ -138,7 +138,7 @@ describe("ManageViewsSidePanel", () => {
     );
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue(`"${search.slice(0, MAX_TABLE_VIEW_NAME_LENGTH - 2)}…`);
   });
 
@@ -151,7 +151,7 @@ describe("ManageViewsSidePanel", () => {
     const name = '"linux" + noble + Changed by Ubuntu';
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue(name);
     await screen.getByRole("button", { name: "Confirm" }).click();
     await expect
@@ -316,7 +316,7 @@ describe("ManageViewsSidePanel", () => {
     navigate(editHref);
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("Noble");
   });
 
@@ -435,13 +435,13 @@ async function editName(screen: Screen, from: string, to: string) {
   navigate(
     hrefOf(screen.getByRole("link", { name: `Edit ${from}`, exact: true })),
   );
-  await screen.getByRole("textbox", { name: "* View name" }).fill(to);
+  await screen.getByRole("textbox", { name: /^View name/ }).fill(to);
   await screen.getByRole("button", { name: "Confirm" }).click();
 }
 
 async function addView(screen: Screen, name: string) {
   navigate(hrefOf(screen.getByRole("link", { name: "Add new view" })));
-  await screen.getByRole("textbox", { name: "* View name" }).fill(name);
+  await screen.getByRole("textbox", { name: /^View name/ }).fill(name);
   await screen.getByRole("button", { name: "Confirm" }).click();
   await expect.poll(() => viewNames(screen)).toContain(name);
 }

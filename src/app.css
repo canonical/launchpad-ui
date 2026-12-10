@@ -1,9 +1,16 @@
 @import "@canonical/styles/layout.css";
 @import "@canonical/svelte-ds-app-launchpad/styles.css";
+@import "@canonical/svelte-ds-global-form/index.css";
 @import "@canonical/launchpad-design-tokens/dist/css/dimension/responsive.css";
 @import "@canonical/launchpad-design-tokens/dist/css/typography/responsive.css";
 @import "@canonical/launchpad-design-tokens/dist/css/opacity/opacity.css";
 @import "@canonical/launchpad-design-tokens/dist/css/transition/preferred.css";
+
+/* The Launchpad components' unlayered reset (`* { padding: 0 }`) beats the form components' layered styles; restore the room the select keeps for its chevron */
+.ds.input.select {
+  padding-inline: var(--form-input-padding-inline)
+    calc(var(--form-input-padding-inline) * 2 + 1em);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   * {

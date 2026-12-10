@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Popover } from "@canonical/svelte-ds-app-launchpad";
   import type { PopoverProps } from "@canonical/svelte-ds-app-launchpad";
+  import { Field } from "@canonical/svelte-ds-global-form";
   import { FilterIcon } from "@canonical/svelte-icons";
   import { ContextualMenuContent } from "#lib/components/index.js";
   import { PopoverTrigger } from "#lib/launchpad-components/index.js";
@@ -50,19 +51,29 @@ https://warthogs.atlassian.net/browse/LP-5118 lands -->
   {/snippet}
   <ContextualMenuContent>
     <ContextualMenuContent.Group groupTitle="More Filters">
-      {#each switches as filter (filter.name)}
-        <ContextualMenuContent.SwitchItem
-          name={filter.name}
-          text={filter.text}
-          checked={filter.checked}
-          onchange={(e) => e.currentTarget.form?.requestSubmit()}
-        />
-      {/each}
+      <div class="switches">
+        {#each switches as filter (filter.name)}
+          <Field
+            inputType="switch"
+            name={filter.name}
+            controlLabel={filter.text}
+            value={filter.checked}
+            isOptional
+            onchange={(event) => event.currentTarget.form?.requestSubmit()}
+          />
+        {/each}
+      </div>
     </ContextualMenuContent.Group>
   </ContextualMenuContent>
 </Popover>
 
 <style>
+  .switches {
+    display: grid;
+    gap: var(--dimension-100);
+    padding-inline: var(--lp-dimension-spacing-inline-m);
+  }
+
   .indicator {
     position: relative;
 

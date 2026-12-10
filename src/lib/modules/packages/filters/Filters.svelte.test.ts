@@ -62,14 +62,25 @@ describe("Filters", () => {
     const screen = await render(Filters, { seriesGroups });
 
     await expect
-      .element(screen.getByRole("searchbox", { name: "Search packages" }))
+      .element(screen.getByRole("textbox", { name: "Keyword" }))
       .toHaveValue("linux");
+    await expect
+      .element(screen.getByRole("combobox", { name: "Search mode" }))
+      .toHaveValue("exact");
+    await expect
+      .element(
+        screen.getByRole("option", {
+          name: "24.04 LTS Noble — Supported",
+          selected: true,
+        }),
+      )
+      .toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("combobox", { name: "Pocket" }))
+      .toHaveValue("Proposed");
     for (const name of [
-      "Search mode: Exact Match",
-      "Maintained by: Display alice",
-      "Signed by: Display bob",
-      "Series: 24.04 LTS Noble",
-      "Pocket: Proposed",
+      "Maintained by Display alice",
+      "Signed by Display bob",
       "More filters: 1 active",
     ]) {
       await expect.element(screen.getByRole("button", { name })).toBeVisible();
@@ -77,32 +88,22 @@ describe("Filters", () => {
   });
 
   it.each([
-    ["Series", "radio", "24.04 LTS Noble", { series: "noble" }],
-    ["Pocket", "radio", "Updates", { pocket: "Updates" }],
-    ["Search mode", "radio", "Exact Match", { match: "exact" }],
+    ["Only show packages changed by Ubuntu", "", { "ubuntu-change": "1" }],
+    ["Include Superseded and Deleted", "", { "all-statuses": "1" }],
     [
-      "More filters",
-      "switch",
-      "Only show packages changed by Ubuntu",
+      "Include Superseded and Deleted",
+      "&ubuntu-change=1&all-statuses=1",
       { "ubuntu-change": "1" },
     ],
-    [
-      "More filters",
-      "switch",
-      "Include Superseded and Deleted",
-      { "all-statuses": "1" },
-    ],
   ] as const)(
-    "applies the %s filter on the first page, keeping other params",
-    async (trigger, role, name, applied) => {
-      url.search = "?sort=series&pocket=Release&page=3&page-size=50";
+    "toggles %s from %j on the first page, keeping other params",
+    async (name, flags, applied) => {
+      url.search = `?sort=series&pocket=Release&page=3&page-size=50${flags}`;
       const screen = await render(Filters, { seriesGroups });
       const submitted = submittedParams(screen.container);
 
-      await screen
-        .getByRole("button", { name: new RegExp(`^${trigger}:`) })
-        .click();
-      await screen.getByRole(role, { name }).click();
+      await screen.getByRole("button", { name: /^More filters:/ }).click();
+      await screen.getByRole("switch", { name }).click();
 
       expect(await submitted).toEqual({
         sort: "series",
@@ -113,15 +114,40 @@ describe("Filters", () => {
     },
   );
 
-  it("applies the search on Enter", async () => {
+  it.each([
+    ["Pocket", "Updates", { pocket: "Updates", series: "archived" }],
+    ["Pocket", "", { series: "archived" }],
+    ["Series", "noble", { pocket: "Release", series: "noble" }],
+    ["Series", "", { pocket: "Release" }],
+    [
+      "Search mode",
+      "exact",
+      { pocket: "Release", series: "archived", match: "exact" },
+    ],
+  ] as const)(
+    "applies or clears %s (%j) on the first page",
+    async (label, value, filters) => {
+      url.search = "?sort=series&pocket=Release&series=archived&page=3";
+      const screen = await render(Filters, { seriesGroups });
+      const submitted = submittedParams(screen.container);
+
+      await screen.getByRole("combobox", { name: label }).selectOptions(value);
+
+      expect(await submitted).toEqual({
+        sort: "series",
+        ...filters,
+      });
+    },
+  );
+
+  it.each(["Enter", "click"])("applies the keyword on %s", async (action) => {
     url.search = "?page=3";
     const screen = await render(Filters, { seriesGroups });
     const submitted = submittedParams(screen.container);
 
-    await screen
-      .getByRole("searchbox", { name: "Search packages" })
-      .fill("  linux  ");
-    await userEvent.keyboard("{Enter}");
+    await screen.getByRole("textbox", { name: "Keyword" }).fill("  linux  ");
+    if (action === "Enter") await userEvent.keyboard("{Enter}");
+    else await screen.getByRole("button", { name: "Search packages" }).click();
 
     expect(await submitted).toEqual({ search: "linux" });
   });
@@ -131,7 +157,7 @@ describe("Filters", () => {
     url.search = "?maintainer-search=alice&signer-search=bob&page=2";
     const screen = await render(Filters, { seriesGroups });
 
-    await screen.getByRole("button", { name: /^Maintained by:/ }).click();
+    await screen.getByRole("button", { name: /^Maintained by/ }).click();
     await expect
       .element(screen.getByRole("combobox", { name: "Search maintainers" }))
       .toHaveValue("alice");
@@ -175,7 +201,7 @@ describe("Filters", () => {
     const screen = await render(Filters, { seriesGroups });
 
     await expect
-      .element(screen.getByRole("button", { name: /^Series:/ }))
+      .element(screen.getByRole("combobox", { name: "Series" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("link", { name: "Clear all filters" }))

@@ -34,26 +34,53 @@ describe("TableViewEditForm", () => {
     const { screen } = await renderForm();
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("Mine");
     await expect
-      .element(screen.getByRole("button", { name: /^Series/ }))
-      .toHaveTextContent("24.04 LTS Noble");
+      .element(screen.getByRole("combobox", { name: "Series" }))
+      .toHaveValue("noble");
     await expect
-      .element(screen.getByRole("checkbox", { name: /changed by Ubuntu/ }))
+      .element(screen.getByRole("switch", { name: /changed by Ubuntu/ }))
       .toBeChecked();
     await expect
-      .element(screen.getByRole("checkbox", { name: /Superseded/ }))
+      .element(screen.getByRole("switch", { name: /Superseded/ }))
       .not.toBeChecked();
   });
 
-  it("only allows confirming a change", async () => {
-    const { screen } = await renderForm();
+  it("enables Confirm for a switch change and disables it when reverted", async () => {
+    const { screen, onstage } = await renderForm();
+    const ubuntuChange = screen.getByRole("switch", {
+      name: /changed by Ubuntu/,
+    });
     const confirm = screen.getByRole("button", { name: "Confirm" });
 
     await expect.element(confirm).toBeDisabled();
-    await screen.getByRole("textbox", { name: "Keyword" }).fill("linux");
+    (ubuntuChange.element() as HTMLInputElement).focus();
+    await userEvent.keyboard(" ");
     await expect.element(confirm).toBeEnabled();
+    await userEvent.keyboard(" ");
+    await expect.element(confirm).toBeDisabled();
+    expect(onstage).not.toHaveBeenCalled();
+  });
+
+  it("stages clearing a saved Pocket only after confirmation", async () => {
+    const { screen, onstage } = await renderForm({
+      settings: {
+        ...settings,
+        filters: { ...settings.filters, pocket: "Release" },
+      },
+    });
+    const pocket = screen.getByRole("combobox", { name: "Pocket" });
+    const confirm = screen.getByRole("button", { name: "Confirm" });
+
+    await expect.element(pocket).toHaveValue("Release");
+    await expect.element(confirm).toBeDisabled();
+    await pocket.selectOptions("");
+    await expect.element(confirm).toBeEnabled();
+    expect(onstage).not.toHaveBeenCalled();
+
+    await confirm.click();
+    await expect.poll(() => onstage.mock.calls).toEqual([[settings]]);
   });
 
   it("allows confirming unchanged settings when no change is required", async () => {
@@ -66,7 +93,7 @@ describe("TableViewEditForm", () => {
 
   it("does not submit unchanged settings on Enter", async () => {
     const { screen, onstage } = await renderForm();
-    const name = screen.getByRole("textbox", { name: "* View name" });
+    const name = screen.getByRole("textbox", { name: /^View name/ });
 
     await name.click();
     await userEvent.keyboard("{Enter}");
@@ -77,12 +104,20 @@ describe("TableViewEditForm", () => {
   it("stages the edited settings instead of submitting them", async () => {
     const { screen, onstage } = await renderForm();
 
-    const pocket = screen.getByRole("button", { name: /^Pocket/ });
-    await pocket.click();
-    await screen.getByRole("radio", { name: "Updates" }).click();
-    await pocket.click();
-    await screen.getByRole("checkbox", { name: /Superseded/ }).click();
-    await screen.getByRole("textbox", { name: "* View name" }).fill(" Mine 2 ");
+    await screen.getByRole("textbox", { name: "Keyword" }).fill("linux");
+    await screen
+      .getByRole("combobox", { name: "Search mode" })
+      .selectOptions("exact");
+    await screen
+      .getByRole("combobox", { name: "Series" })
+      .selectOptions("jammy");
+    await screen
+      .getByRole("combobox", { name: "Pocket" })
+      .selectOptions("Updates");
+    await screen.getByRole("switch", { name: /changed by Ubuntu/ }).click();
+    await screen.getByRole("switch", { name: /Superseded/ }).click();
+    await screen.getByRole("textbox", { name: /^View name/ }).fill(" Mine 2 ");
+    expect(onstage).not.toHaveBeenCalled();
     await screen.getByRole("button", { name: "Confirm" }).click();
 
     await expect
@@ -93,7 +128,11 @@ describe("TableViewEditForm", () => {
             name: "Mine 2",
             filters: {
               ...settings.filters,
+              search: "linux",
+              match: "exact",
+              series: "jammy",
               pocket: "Updates",
+              ubuntuChange: false,
               allStatuses: true,
             },
           },
@@ -103,7 +142,7 @@ describe("TableViewEditForm", () => {
 
   it("doesn't stage a blank name", async () => {
     const { screen, onstage } = await renderForm();
-    const name = screen.getByRole("textbox", { name: "* View name" });
+    const name = screen.getByRole("textbox", { name: /^View name/ });
 
     await name.fill("");
     await screen.getByRole("button", { name: "Confirm" }).click();
@@ -126,14 +165,14 @@ describe("TableViewEditForm", () => {
       settings: { name: "", filters: DEFAULT_PACKAGES_FILTERS },
     };
     const { screen: first } = await renderForm(props);
-    await first.getByRole("textbox", { name: "* View name" }).fill("Unsaved");
+    await first.getByRole("textbox", { name: /^View name/ }).fill("Unsaved");
     await first.getByRole("textbox", { name: "Keyword" }).fill("linux");
     await first.unmount();
 
     const { screen: second } = await renderForm(props);
 
     await expect
-      .element(second.getByRole("textbox", { name: "* View name" }))
+      .element(second.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("");
     await expect
       .element(second.getByRole("textbox", { name: "Keyword" }))

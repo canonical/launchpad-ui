@@ -1,9 +1,10 @@
 <script lang="ts" generics="S extends SuperhrefSchema">
   import type { SuperhrefSchema } from "@canonical/superhref";
+  import { Form } from "@canonical/svelte-ds-global-form";
   import { createQueryParamsForm } from "./createQueryParamsForm.js";
   import type { QueryParamsFormProps } from "./types.js";
 
-  const componentCssClassName = "ds query-params-form";
+  const componentCssClassName = "query-params-form";
 
   const {
     schema,
@@ -37,7 +38,7 @@
   }
 </script>
 
-<form
+<Form
   class={[componentCssClassName, className]}
   method="GET"
   {onformdata}
@@ -48,4 +49,4 @@
     <input type="hidden" {name} {value} />
   {/each}
   {@render children?.()}
-</form>
+</Form>

@@ -1,23 +1,23 @@
 <script lang="ts">
+  import { Button } from "@canonical/svelte-ds-app-launchpad";
   import {
-    Button,
-    Checkbox,
-    TextInput,
-  } from "@canonical/svelte-ds-app-launchpad";
-  import type { TextInputProps } from "@canonical/svelte-ds-app-launchpad";
+    Field,
+    Form,
+    bindRemoteField,
+  } from "@canonical/svelte-ds-global-form";
   import * as v from "valibot";
   import type { SeriesGroups } from "#lib/modules/filtering/types.js";
   import { filtersDiffer } from "#lib/modules/filtering/utils.js";
   import { MAX_TABLE_VIEW_NAME_LENGTH } from "#lib/modules/table-views/constants.js";
   import { subId } from "#lib/utils/index.js";
-  import PersonFilterCombobox from "../filters/PersonFilterCombobox.svelte";
-  import PocketFilterMenu from "../filters/PocketFilterMenu.svelte";
-  import SearchModeMenu from "../filters/SearchModeMenu.svelte";
-  import SeriesFilterMenu from "../filters/SeriesFilterMenu.svelte";
+  import PersonFilterField from "../filters/PersonFilterField.svelte";
   import {
     MAX_PACKAGES_SEARCH_LENGTH,
     MORE_FILTERS_LABEL,
     PACKAGES_FILTER_REPRESENTATION,
+    POCKET_OPTIONS,
+    SEARCH_MODE_OPTIONS,
+    getSeriesOptions,
   } from "../filters/constants.js";
   import {
     TableViewEditFormSchema,
@@ -53,13 +53,6 @@
   } = $props();
 
   const id = $props.id();
-  const searchModeLabelId = subId(id, "search-mode-label");
-  const keywordId = subId(id, "keyword");
-  const maintainerLabelId = subId(id, "maintainer-label");
-  const signerLabelId = subId(id, "signer-label");
-  const seriesLabelId = subId(id, "series-label");
-  const pocketLabelId = subId(id, "pocket-label");
-  const nameId = subId(id, "name");
   const moreFiltersLabelId = subId(id, "more-filters-label");
 
   const fields = $derived(form.fields);
@@ -68,8 +61,10 @@
   // svelte-ignore state_referenced_locally
   if (Object.keys(fields.value()).length === 0)
     fields.set({
+      distro,
       name: settings.name,
-      filters: settings.filters,
+      // Copied, as the remote form keeps the object and the Fields write into it (a select bound to `undefined` writes back its first option)
+      filters: { ...settings.filters },
     });
 
   const isUnchanged = $derived.by(() => {
@@ -91,9 +86,12 @@
   const intent: RemoteFormField<
     NonNullable<v.InferInput<typeof TableViewEditFormSchema>["intent"]>
   > = $derived(fields.intent);
+
+  const switchFilters = ["ubuntuChange", "allStatuses"] as const;
 </script>
 
-<form
+<Form
+  class="packages-table-view-edit-form"
   {...form.preflight(TableViewEditFormSchema).enhance(({ fields }) => {
     onstage(v.parse(TableViewSettingsSchema, fields.value()));
   })}
@@ -106,7 +104,7 @@
     aria-hidden="true"
     disabled={submitDisabled}
   ></button>
-  <input {...fields.distro.as("hidden", distro)} />
+  <Field {...bindRemoteField(fields.distro, "hidden")} />
   <h4>{heading}</h4>
 
   <!-- 
@@ -115,94 +113,79 @@
     TODO: Use fieldset instead of divs once the above issue is fixed.
   -->
   <div class="filter-group" aria-label="Search">
-    <span id={searchModeLabelId}
-      >{PACKAGES_FILTER_REPRESENTATION.match.label}</span
-    >
-    <SearchModeMenu
-      {...fields.filters.match.as("select")}
-      aria-labelledby={searchModeLabelId}
-      position="block-end span-inline-start"
+    <Field
+      {...bindRemoteField(fields.filters.match, "select")}
+      label={PACKAGES_FILTER_REPRESENTATION.match.label}
+      options={SEARCH_MODE_OPTIONS}
+      isOptional
     />
-
-    <label for={keywordId}>{PACKAGES_FILTER_REPRESENTATION.search.label}</label>
-    <TextInput
-      id={keywordId}
+    <Field
+      {...bindRemoteField(fields.filters.search, "text")}
+      label={PACKAGES_FILTER_REPRESENTATION.search.label}
       maxlength={MAX_PACKAGES_SEARCH_LENGTH}
-      {...fields.filters.search.as("text") as TextInputProps}
+      isOptional
     />
   </div>
 
   <div class="filter-group" aria-label="Filters">
-    <span id={maintainerLabelId}
-      >{PACKAGES_FILTER_REPRESENTATION.maintainer.label}</span
-    >
-
-    <PersonFilterCombobox
-      {...fields.filters.maintainer.as("select")}
+    <Field
+      {...bindRemoteField(fields.filters.maintainer, "custom", {
+        type: "select",
+      })}
+      component={PersonFilterField}
+      label={PACKAGES_FILTER_REPRESENTATION.maintainer.label}
       searchInputProps={fields.maintainerSearch.as("text")}
       searchButtonProps={intent.as("submit", "search-maintainer")}
       groupName="maintainers"
-      aria-labelledby={maintainerLabelId}
       position="block-end span-inline-start"
+      isOptional
     />
-
-    <span id={signerLabelId}>{PACKAGES_FILTER_REPRESENTATION.signer.label}</span
-    >
-
-    <PersonFilterCombobox
-      {...fields.filters.signer.as("select")}
+    <Field
+      {...bindRemoteField(fields.filters.signer, "custom", {
+        type: "select",
+      })}
+      component={PersonFilterField}
+      label={PACKAGES_FILTER_REPRESENTATION.signer.label}
       searchInputProps={fields.signerSearch.as("text")}
       searchButtonProps={intent.as("submit", "search-signer")}
       groupName="signers"
-      aria-labelledby={signerLabelId}
       position="block-end span-inline-start"
+      isOptional
     />
-
-    <span id={seriesLabelId}>{PACKAGES_FILTER_REPRESENTATION.series.label}</span
-    >
-    <SeriesFilterMenu
-      {...fields.filters.series.as("select")}
-      aria-labelledby={seriesLabelId}
-      position="block-end span-inline-start"
-      {seriesGroups}
+    <Field
+      {...bindRemoteField(fields.filters.series, "select")}
+      label={PACKAGES_FILTER_REPRESENTATION.series.label}
+      options={getSeriesOptions(seriesGroups, fields.filters.series.value())}
+      isOptional
     />
-
-    <span id={pocketLabelId}>{PACKAGES_FILTER_REPRESENTATION.pocket.label}</span
-    >
-    <PocketFilterMenu
-      {...fields.filters.pocket.as("select")}
-      aria-labelledby={pocketLabelId}
-      position="block-end span-inline-start"
+    <Field
+      {...bindRemoteField(fields.filters.pocket, "select")}
+      label={PACKAGES_FILTER_REPRESENTATION.pocket.label}
+      options={POCKET_OPTIONS}
+      isOptional
     />
 
     <span id={moreFiltersLabelId} class="more-filters-label"
       >{MORE_FILTERS_LABEL}</span
     >
-    <div class="more-filters">
-      <label>
-        <div>
-          <Checkbox {...fields.filters.ubuntuChange.as("checkbox")} />
-        </div>
-        {PACKAGES_FILTER_REPRESENTATION.ubuntuChange.label}
-      </label>
-      <label>
-        <div>
-          <Checkbox {...fields.filters.allStatuses.as("checkbox")} />
-        </div>
-        {PACKAGES_FILTER_REPRESENTATION.allStatuses.label}
-      </label>
+    <div class="more-filters" role="group" aria-labelledby={moreFiltersLabelId}>
+      {#each switchFilters as key (key)}
+        <Field
+          {...bindRemoteField(fields.filters[key], "switch")}
+          controlLabel={PACKAGES_FILTER_REPRESENTATION[key].label}
+          isOptional
+        />
+      {/each}
     </div>
   </div>
 
   <div class="filter-group">
-    <label for={nameId}>* View name</label>
-    <TextInput
-      id={nameId}
-      aria-required="true"
-      // Without JS, the person searches submit this form too, and mustn't be blocked by an unfinished name
-      required={browser}
+    <Field
+      {...bindRemoteField(fields.name, "text")}
+      label="View name"
       maxlength={MAX_TABLE_VIEW_NAME_LENGTH}
-      {...fields.name.as("text") as TextInputProps}
+      // Without JS, the person searches submit this form too, and mustn't be blocked by an unfinished name
+      isOptional={!browser}
     />
   </div>
 
@@ -212,10 +195,13 @@
       Confirm
     </Button>
   </div>
-</form>
+</Form>
 
 <style>
-  form {
+  :global(.packages-table-view-edit-form) {
+    --form-label-columns: 1;
+    --form-payload-columns: 2;
+
     display: grid;
     grid-template-columns: 1fr 1fr;
     row-gap: var(--dimension-200);
@@ -254,18 +240,6 @@
       display: flex;
       flex-direction: column;
       gap: var(--dimension-100);
-
-      > label {
-        > div {
-          height: 1lh;
-          display: grid;
-          place-items: center;
-        }
-
-        display: flex;
-        align-items: start;
-        gap: var(--dimension-200);
-      }
     }
 
     .actions {
