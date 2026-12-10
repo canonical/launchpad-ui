@@ -28,7 +28,7 @@ describe("TableViewEditForm", () => {
     const { screen } = await renderForm();
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("Mine");
     await expect
       .element(screen.getByRole("button", { name: /^Product/ }))
@@ -61,7 +61,7 @@ describe("TableViewEditForm", () => {
 
   it("does not submit unchanged settings on Enter", async () => {
     const { screen, onstage } = await renderForm();
-    const name = screen.getByRole("textbox", { name: "* View name" });
+    const name = screen.getByRole("textbox", { name: /^View name/ });
 
     await name.click();
     await userEvent.keyboard("{Enter}");
@@ -76,7 +76,7 @@ describe("TableViewEditForm", () => {
     await product.click();
     await screen.getByRole("radio", { name: "Kubuntu" }).click();
     await product.click();
-    await screen.getByRole("textbox", { name: "* View name" }).fill(" Mine 2 ");
+    await screen.getByRole("textbox", { name: /^View name/ }).fill(" Mine 2 ");
     await screen.getByRole("button", { name: "Confirm" }).click();
 
     await expect
@@ -96,7 +96,7 @@ describe("TableViewEditForm", () => {
 
   it("doesn't stage a blank name", async () => {
     const { screen, onstage } = await renderForm();
-    const name = screen.getByRole("textbox", { name: "* View name" });
+    const name = screen.getByRole("textbox", { name: /^View name/ });
 
     await name.fill("");
     await screen.getByRole("button", { name: "Confirm" }).click();
@@ -120,7 +120,7 @@ describe("TableViewEditForm", () => {
     };
     const { screen: first } = await renderForm(props);
 
-    await first.getByRole("textbox", { name: "* View name" }).fill("Unsaved");
+    await first.getByRole("textbox", { name: /^View name/ }).fill("Unsaved");
     await first.getByRole("button", { name: /^Build status/ }).click();
     await first.getByRole("radio", { name: "Failed" }).click();
     await first.unmount();
@@ -128,7 +128,7 @@ describe("TableViewEditForm", () => {
     const { screen: second } = await renderForm(props);
 
     await expect
-      .element(second.getByRole("textbox", { name: "* View name" }))
+      .element(second.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("");
     await expect
       .element(second.getByRole("button", { name: /^Build status/ }))

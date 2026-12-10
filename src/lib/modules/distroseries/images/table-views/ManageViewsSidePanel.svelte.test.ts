@@ -106,7 +106,7 @@ describe("ManageViewsSidePanel", () => {
     await editName(screen, "Failed to build", "Failed to build 2");
     await screen.getByRole("button", { name: "Delete Failed testing" }).click();
     navigate(hrefOf(screen.getByRole("link", { name: "Add new view" })));
-    await screen.getByRole("textbox", { name: "* View name" }).fill("Mine");
+    await screen.getByRole("textbox", { name: /^View name/ }).fill("Mine");
     await screen.getByRole("button", { name: "Confirm" }).click();
     await screen.getByRole("button", { name: "Save" }).click();
 
@@ -141,7 +141,7 @@ describe("ManageViewsSidePanel", () => {
     const name = "Kubuntu + Build successful";
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue(name);
     await screen.getByRole("button", { name: "Confirm" }).click();
     await expect
@@ -320,7 +320,7 @@ describe("ManageViewsSidePanel", () => {
     navigate(editHref);
 
     await expect
-      .element(screen.getByRole("textbox", { name: "* View name" }))
+      .element(screen.getByRole("textbox", { name: /^View name/ }))
       .toHaveValue("Failed to build");
   });
 
@@ -439,13 +439,13 @@ async function editName(screen: Screen, from: string, to: string) {
   navigate(
     hrefOf(screen.getByRole("link", { name: `Edit ${from}`, exact: true })),
   );
-  await screen.getByRole("textbox", { name: "* View name" }).fill(to);
+  await screen.getByRole("textbox", { name: /^View name/ }).fill(to);
   await screen.getByRole("button", { name: "Confirm" }).click();
 }
 
 async function addView(screen: Screen, name: string) {
   navigate(hrefOf(screen.getByRole("link", { name: "Add new view" })));
-  await screen.getByRole("textbox", { name: "* View name" }).fill(name);
+  await screen.getByRole("textbox", { name: /^View name/ }).fill(name);
   await screen.getByRole("button", { name: "Confirm" }).click();
   await expect.poll(() => viewNames(screen)).toContain(name);
 }

@@ -26,6 +26,9 @@ importers:
       '@canonical/svelte-ds-app-launchpad':
         specifier: ^0.48.0
         version: 0.48.0(@canonical/ds-assets@0.48.0)(svelte@5.57.3(@typescript-eslint/types@8.72.1))
+      '@canonical/svelte-ds-global-form':
+        specifier: ^0.51.0
+        version: 0.51.0(@canonical/ds-assets@0.48.0)(@sveltejs/kit@3.1.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))(typescript@6.0.3)(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))
       '@canonical/svelte-icons':
         specifier: ^0.2.0
         version: 0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1))
@@ -209,14 +212,24 @@ packages:
     resolution: {integrity: sha512-by9VzIMueho/YRFnf5VHQsONZEeZR8bTSt/KuVROlJPu1KpJMa4aHXPck1KGRKwe8KQkDfR5gldljsas6n/ELw==}
     engines: {bun: '>=1.3', node: '>=22'}
 
+  '@canonical/design-tokens@0.51.0':
+    resolution: {integrity: sha512-bU7nmeaDea8twX524vMIdvEUWX3qeUMiXbv5c9zVHysuGejFW0rYKIM54UvSSk2eNhEuTCcHDtkV08cUHftiNg==}
+    engines: {bun: '>=1.3', node: '>=24'}
+
   '@canonical/ds-assets@0.48.0':
     resolution: {integrity: sha512-QtPzJdRrS8qcG0hKgP8O8VIcPkUgQtAbt4ILmFQFVx3FeKmnDwrTnykW5UJTc2qJ05iMI8R7k9uyzoa1I/Sf2w==}
 
   '@canonical/ds-types@0.48.0':
     resolution: {integrity: sha512-H96yllTZMuoOHgnOmtYWKl+Em5nSQyAuRO+hz7SPTxXYdJILdeJylp+Va+WiOYbBmWuj1i37F8b5ooT6bGW6rQ==}
 
+  '@canonical/ds-types@0.51.0':
+    resolution: {integrity: sha512-fxZ6QZejCgQmzPigMAHxWXaNGJQzDjPFpV+fBKELHDo/k86CXld10autp29yqJUPAJWQNwiLNI4bSh1UAAVAxQ==}
+
   '@canonical/ds-utils@0.48.0':
     resolution: {integrity: sha512-lwUM4R8u1BGZYadfynSJKMyYUdwIATcbogpZ6LOSDIsqVQRVAI+G93Mm7do3Ld/By5zrwRRQtKornWcNY9WcNA==}
+
+  '@canonical/ds-utils@0.51.0':
+    resolution: {integrity: sha512-TfMLSJiWSzluL4oP0yMOhIa5m6gwdEUjnbM2W9SuqWVqPByKrKrgJ58vMyNsw3kkp89Dg2loUHIpBz+jNd0Lnw==}
 
   '@canonical/launchpad-client@0.0.1':
     resolution: {integrity: sha512-GoZWpEp5nin0yrB/zHM9rsYMlD8CewjwITveu3KriGEquxfxgPfRjooFo0kCkmAZ2Oi03oa8zXZ+3D0RHAs1PQ==}
@@ -229,8 +242,20 @@ packages:
     resolution: {integrity: sha512-rHegeyf+fDO0zDniIYav+KrWaoXc0wTOLUO5/QBjZExxsQsk3d1gE3fWI6wfuoJL8rtO3C8Sn5MNDVhf+ReV6w==}
     hasBin: true
 
+  '@canonical/styles-typography@0.51.0':
+    resolution: {integrity: sha512-NmLlnYleJBDiee9fQnRNw4rh2/ZmSLFS4tPpNP9KSGifYjyEY7XHTES3wAwUL8lXcP+nwCm4GcK5qxgQoZr9KA==}
+    hasBin: true
+
   '@canonical/styles@0.48.0':
     resolution: {integrity: sha512-y2KCd/BK0GlHXzta7uT9ezUBPVX1/AKpMi7JOfnHe5nu91DsyQRmEpvgv+cXiVHuzdYLBo0K0RWlgJqnKfe+HQ==}
+    peerDependencies:
+      '@canonical/ds-assets': '>=0.18.0'
+    peerDependenciesMeta:
+      '@canonical/ds-assets':
+        optional: true
+
+  '@canonical/styles@0.51.0':
+    resolution: {integrity: sha512-H52HOjDKNwOV58XbNIMG3dIQ71TykOdyW6t19/pBthnZRTZctwhXtHSROUUzn13KqWRHxTVk4DcH5rMeCw6kLw==}
     peerDependencies:
       '@canonical/ds-assets': '>=0.18.0'
     peerDependenciesMeta:
@@ -250,6 +275,18 @@ packages:
     resolution: {integrity: sha512-+3+ZgjStxVfeNOT7TZaa9VYEg1zo+XBwsDujais7jJ6K5+c705cw3tIZ+hhzh5pktwWplSppf6idCg69GV4nbA==}
     peerDependencies:
       svelte: ^5.47.1
+
+  '@canonical/svelte-ds-global-form@0.51.0':
+    resolution: {integrity: sha512-/o0xCbXy6fC3QZ4o0fEBGwnbmXPUvuaBUTGBO1IsA21D3xhPy2mUVGH9WD4uw5ORQbTf4wG92FVkL5E84pG4NQ==}
+    peerDependencies:
+      '@sveltejs/kit': ^2.70.0
+      '@tanstack/svelte-form': ^1.33.5
+      svelte: ^5.47.1
+    peerDependenciesMeta:
+      '@sveltejs/kit':
+        optional: true
+      '@tanstack/svelte-form':
+        optional: true
 
   '@canonical/svelte-ds-global@0.48.0':
     resolution: {integrity: sha512-KSLGNRsrxPuW3dlIMV15h6ejWfu0VkI/NcK5BX/j06ra27Wn0TWdIdazzOYIujWf0EI1ySMtkXUYJGM9R3Zw2Q==}
@@ -3430,13 +3467,21 @@ snapshots:
 
   '@canonical/design-tokens@0.46.0': {}
 
+  '@canonical/design-tokens@0.51.0': {}
+
   '@canonical/ds-assets@0.48.0': {}
 
   '@canonical/ds-types@0.48.0': {}
 
+  '@canonical/ds-types@0.51.0': {}
+
   '@canonical/ds-utils@0.48.0':
     dependencies:
       '@canonical/ds-types': 0.48.0
+
+  '@canonical/ds-utils@0.51.0':
+    dependencies:
+      '@canonical/ds-types': 0.51.0
 
   '@canonical/launchpad-client@0.0.1':
     dependencies:
@@ -3449,10 +3494,22 @@ snapshots:
       '@canonical/design-tokens': 0.46.0
       opentype.js: 1.3.4
 
+  '@canonical/styles-typography@0.51.0':
+    dependencies:
+      '@canonical/design-tokens': 0.51.0
+      opentype.js: 1.3.4
+
   '@canonical/styles@0.48.0(@canonical/ds-assets@0.48.0)':
     dependencies:
       '@canonical/design-tokens': 0.46.0
       '@canonical/styles-typography': 0.48.0
+    optionalDependencies:
+      '@canonical/ds-assets': 0.48.0
+
+  '@canonical/styles@0.51.0(@canonical/ds-assets@0.48.0)':
+    dependencies:
+      '@canonical/design-tokens': 0.51.0
+      '@canonical/styles-typography': 0.51.0
     optionalDependencies:
       '@canonical/ds-assets': 0.48.0
 
@@ -3478,6 +3535,16 @@ snapshots:
       svelte: 5.57.3(@typescript-eslint/types@8.72.1)
     transitivePeerDependencies:
       - '@canonical/svelte-icons'
+
+  '@canonical/svelte-ds-global-form@0.51.0(@canonical/ds-assets@0.48.0)(@sveltejs/kit@3.1.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))(typescript@6.0.3)(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
+    dependencies:
+      '@canonical/ds-utils': 0.51.0
+      '@canonical/styles': 0.51.0(@canonical/ds-assets@0.48.0)
+      svelte: 5.57.3(@typescript-eslint/types@8.72.1)
+    optionalDependencies:
+      '@sveltejs/kit': 3.1.1(@sveltejs/vite-plugin-svelte@7.3.1(svelte@5.57.3(@typescript-eslint/types@8.72.1))(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))(typescript@6.0.3)(vite@8.3.6(@types/node@25.9.9)(esbuild@0.28.1)(yaml@2.9.1))
+    transitivePeerDependencies:
+      - '@canonical/ds-assets'
 
   '@canonical/svelte-ds-global@0.48.0(@canonical/svelte-icons@0.2.0(svelte@5.57.3(@typescript-eslint/types@8.72.1)))(svelte@5.57.3(@typescript-eslint/types@8.72.1))':
     dependencies:
