@@ -9,7 +9,7 @@
   import { filtersDiffer } from "#lib/modules/filtering/utils.js";
   import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
   import { getTableViews } from "#lib/modules/table-views/table-views.remote.js";
-  import { MANAGE_VIEWS_PANEL } from "./codecs.js";
+  import { GLOBAL_CONFIG } from "./globalConfig.js";
   import { getTableBrowserContext } from "./context.js";
   import type { TableBrowserDomain } from "./context.js";
   import type {
@@ -86,7 +86,8 @@
   
   const distro = $derived(context.distro);
   const queryParams = $derived(context.queryParams);
-  const open = $derived(queryParams.panel === MANAGE_VIEWS_PANEL[domain]);
+  const manageViewsSlug = $derived(GLOBAL_CONFIG[domain].manageViewsSlug);
+  const open = $derived(queryParams.panel === manageViewsSlug);
   
   
 
@@ -119,7 +120,7 @@
   );
 
   const isItemEdited = $derived.by(() => {
-    const editedKey = queryParams[MANAGE_VIEWS_PANEL[domain]].edit;
+    const editedKey = queryParams[manageViewsSlug].edit;
     if (!editedKey) return false;
     return session.drafts.some(
       (draft) => draft.key === editedKey && isEditable(draft),
@@ -128,7 +129,7 @@
 
   const addMode = $derived(
     // Editing takes precedence
-    isItemEdited ? null : queryParams[MANAGE_VIEWS_PANEL[domain]].add,
+    isItemEdited ? null : queryParams[manageViewsSlug].add,
   );
 
   const isAnyFormOpen = $derived(isItemEdited || addMode !== null);
@@ -150,7 +151,7 @@
   };
 
   function closeViewForm() {
-    goto(queryParams[MANAGE_VIEWS_PANEL[domain]].closeForm(), {
+    goto(queryParams[manageViewsSlug].closeForm(), {
       reset: false,
     });
   }
@@ -236,13 +237,13 @@
   {open}
   closeForm={{
     schema: closePanelSchema,
-    replaceParams: [PANEL_QUERY_PARAM, MANAGE_VIEWS_PANEL[domain]],
+    replaceParams: [PANEL_QUERY_PARAM, manageViewsSlug],
   }}
   onclose={() => {
     goto(
       queryParams.patch({
         panel: null,
-        [MANAGE_VIEWS_PANEL[domain]]: null,
+        [manageViewsSlug]: null,
       }),
       {
         reset: false,
@@ -260,13 +261,13 @@
     dragMode="drop-indicator"
   >
     {#snippet item({ item: draft, index }, renderedInOverlay)}
-      {#if isEditable(draft) && queryParams[MANAGE_VIEWS_PANEL[domain]].edit === draft.key}
+      {#if isEditable(draft) && queryParams[manageViewsSlug].edit === draft.key}
         <TableViewEditForm
           {distro}
           form={editTableView.for(draft.key)}
           settings={draft.settings}
           heading="Editing – {draft.settings.name}"
-          cancelHref={queryParams[MANAGE_VIEWS_PANEL[domain]].closeForm()}
+          cancelHref={queryParams[manageViewsSlug].closeForm()}
           onstage={(settings) => stageViewSettings(draft.key, settings)}
           {config}
         />
@@ -321,7 +322,7 @@
       form={createTableView}
       settings={{ name: "", filters: DEFAULT_PACKAGES_FILTERS }}
       heading="Adding a new view"
-      cancelHref={queryParams[MANAGE_VIEWS_PANEL[domain]].closeForm()}
+      cancelHref={queryParams[manageViewsSlug].closeForm()}
       onstage={stageNewView(addMode)}
       {config}
     />
@@ -338,7 +339,7 @@
         filters: urlFilters,
       }}
       heading="Adding a new view"
-      cancelHref={queryParams[MANAGE_VIEWS_PANEL[domain]].closeForm()}
+      cancelHref={queryParams[manageViewsSlug].closeForm()}
       onstage={stageNewView(addMode)}
       requireChange={false}
       {config}

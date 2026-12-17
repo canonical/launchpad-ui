@@ -3,7 +3,7 @@
   import { SettingsIcon } from "@canonical/svelte-icons";
   import { Pagination, TableViewBar } from "#lib/components/index.js";
   import TableBrowser from "#lib/launchpad-components/TableBrowser/TableBrowser.svelte";
-  import { MANAGE_VIEWS_PANEL } from "#lib/launchpad-components/TableBrowser/codecs.js";
+  import { GLOBAL_CONFIG } from "#lib/launchpad-components/TableBrowser/globalConfig.js";
   import {
     setTableBrowserContext,
   } from "#lib/launchpad-components/TableBrowser/context.js";
@@ -68,9 +68,9 @@
       get distro() {
         return distro;
       },
-      manageViewsPanel: MANAGE_VIEWS_PANEL.packages,
+      manageViewsPanel: GLOBAL_CONFIG.packages.manageViewsSlug,
       openManageViews: () =>
-        queryParams.set("panel", MANAGE_VIEWS_PANEL.packages),
+        queryParams.set("panel", GLOBAL_CONFIG.packages.manageViewsSlug),
       get queryParams() {
         return queryParams;
       },
@@ -115,6 +115,7 @@
     {/snippet}
     <TableBrowser
       domain="packages"
+      superhref={QueryParams}
       items={sourcePackages.sources}
       totalItems={sourcePackages.total}
       totalPages={sourcePackages.total_pages}

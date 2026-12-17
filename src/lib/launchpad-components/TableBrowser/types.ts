@@ -21,6 +21,7 @@ export type TableBrowserProps<
   D extends TableBrowserDomain,
 > = {
   domain: D;
+  superhref: TableSuperhref<D>;
   items: readonly T[];
   totalItems: number;
   totalPages: number;

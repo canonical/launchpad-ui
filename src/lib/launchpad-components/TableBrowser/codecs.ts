@@ -4,6 +4,7 @@ import { paginationCodecs, sortCodec } from "#lib/codecs/index.js";
 import { ADD_TABLE_VIEW_MODES } from "#lib/modules/table-views/constants.js";
 import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
 import { MAX_PAGE_SIZE } from "#lib/schemas/index.js";
+import { GLOBAL_CONFIG } from "./globalConfig.js";
 
 export const Domain = {
   Packages: "packages",
@@ -13,11 +14,6 @@ export const Domain = {
 export type Domain = (typeof Domain)[keyof typeof Domain];
 
 export const PANEL_QUERY_PARAM = "panel";
-
-export const MANAGE_VIEWS_PANEL = {
-  [Domain.Packages]: "packages-manage-views",
-  [Domain.Images]: "images-manage-views",
-} as const satisfies Record<Domain, string>;
 
 export function tableBrowserQueryCodecs<
   D extends Domain,
@@ -30,7 +26,7 @@ export function tableBrowserQueryCodecs<
   defaultViewSlug: string,
   defaultPageSize = 25,
 ) {
-  const panel = MANAGE_VIEWS_PANEL[domain];
+  const panel = GLOBAL_CONFIG[domain].manageViewsSlug;
   const table = {
     ...filters,
     view: strCodec({ default: defaultViewSlug }),

@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends { id: string | number }, D extends TableBrowserDomain">
+<script lang="ts" generics="T extends { id: string | number }, D extends Domain">
     import type { OwnedKey } from "@canonical/superhref";
   import { Button, Table } from "@canonical/svelte-ds-app-launchpad";
   import { SettingsIcon } from "@canonical/svelte-icons";
@@ -7,36 +7,37 @@
   import { QueryParamsForm } from "../QueryParamsForm";
     import Filters from "./Filters.svelte";
     import ManageViewsSidePanel from "./ManageViewsSidePanel.svelte";
-  import { getTableBrowserContext } from "./context";
-    import type { TableBrowserDomain } from "./context";
-    import { getTableBrowserConfig } from "./globalConfig.js";
+  import { Domain } from "./codecs.js";
+  import { getTableBrowserContext } from "./context.js";
+  import { GLOBAL_CONFIG } from "./globalConfig.js";
   import type { TableBrowserProps, TableQuerySchema } from "./types";
   import { page } from "$app/state";
 
 
     const {
         domain,
+        superhref,
         items,
         totalItems,
         totalPages,
         row,
     }: TableBrowserProps<T, D> = $props();
 
-    const context = untrack(() => getTableBrowserContext(domain));
-    const config = $derived(getTableBrowserConfig(domain));
+    const context = untrack(() => getTableBrowserContext());
     const queryParams = $derived(context.queryParams);
+    
 
     
-    const isDefaultView = $derived(queryParams[domain].view === config.defaultViewSlug);
+    const isDefaultView = $derived(queryParams[domain].view === GLOBAL_CONFIG[domain].defaultViewSlug);
 </script>
 <TableViewBar
-    defaultViewSlug={config.defaultViewSlug}
+    defaultViewSlug={GLOBAL_CONFIG[domain].defaultViewSlug}
     domain={domain}
     label="Packages table views"
     >{#snippet trailing()}
     <Button
         aria-label="Manage package table views"
-        href={context.openManageViews()}
+        href={queryParams.set("panel", GLOBAL_CONFIG[domain].manageViewsSlug)}
         importance="tertiary"
     >
         {#snippet iconLeft()}
@@ -46,7 +47,7 @@
     {/snippet}
 </TableViewBar>
 {#if isDefaultView}
-    <Filters {domain} superhref={config.superhref} config={config.filterConfig} />
+    <Filters {domain} {superhref} config={GLOBAL_CONFIG[domain].filterConfig} />
 {:else}
     <FilterSummary
     config={PACKAGES_FILTER_REPRESENTATION}
@@ -62,7 +63,7 @@
 <Table class="packages-table">
     <thead>
     <tr>
-        {#each config.columns as column (column.key)}
+        {#each GLOBAL_CONFIG[domain].columns as column (column.key)}
         <Table.TH
             scope="col"
             class={column.key}
@@ -75,9 +76,9 @@
             {column.label}
             {#snippet action()}
             {#if column.sortable}
-                {const next = $derived(queryParams[domain].sort.cycle(column.key))}
+                {@const next = queryParams[domain].sort.cycle(column.key)}
                 <Table.TH.SortButton
-                href={queryParams.patch({ [domain]: { sort: next, page: 1 } })}
+                href={queryParams[domain].patch({ sort: next, page: 1 })}
                 aria-label={next.direction === "none"
                     ? `Remove sorting by ${column.label}`
                     : `Sort by ${column.label} ${next.direction}`}
@@ -98,7 +99,7 @@
 <Pagination class="pagination">
     {#snippet leftGroup()}
     <QueryParamsForm
-        schema={config.superhref}
+        schema={superhref}
         url={page.url}
         replaceParams={[`${domain}.page-size`, `${domain}.page`] as OwnedKey<TableQuerySchema<D>>[]}
         class="pagination-form"
@@ -109,10 +110,10 @@
         value={queryParams[domain]["page-size"]}
         onchange={(event) => event.currentTarget.form?.requestSubmit()}
         >
-        {#each config.pageSizeOptions as size (size)}
+        {#each GLOBAL_CONFIG[domain].pageSizeOptions as size (size)}
             <option value={size}>{size}</option>
         {/each}
-        {#if !config.pageSizeOptions.some((size) => size === queryParams[domain]["page-size"])}
+        {#if !GLOBAL_CONFIG[domain].pageSizeOptions.some((size) => size === queryParams[domain]["page-size"])}
             <option value={queryParams[domain]["page-size"]}>
             {queryParams[domain]["page-size"]}
             </option>
@@ -129,7 +130,7 @@
     {/snippet}
     {#snippet rightGroup()}
     <QueryParamsForm
-        schema={config.superhref}
+        schema={superhref}
         url={page.url}
         replaceParams={[`${domain}.page`] as OwnedKey<TableQuerySchema<D>>[]}
         class="pagination-form"
@@ -147,25 +148,25 @@
     {/snippet}
     <Pagination.PageNavigation
     direction="first"
-    href={queryParams.patch({ [domain]: { page: 1 } })}
+    href={queryParams[domain].patch({ page: 1 })}
     disabled={queryParams[domain].page === 1}
     data-sveltekit-reset={false}
     />
     <Pagination.PageNavigation
     direction="previous"
-    href={queryParams.patch({ [domain]: { page: queryParams[domain].page - 1 } })}
+    href={queryParams[domain].patch({ page: queryParams[domain].page - 1 })}
     disabled={queryParams[domain].page === 1}
     data-sveltekit-reset={false}
     />
     <Pagination.PageNavigation
     direction="next"
-    href={queryParams.patch({ [domain]: { page: queryParams[domain].page + 1 } })}
+    href={queryParams[domain].patch({ page: queryParams[domain].page + 1 })}
     disabled={queryParams[domain].page >= totalPages}
     data-sveltekit-reset={false}
     />
     <Pagination.PageNavigation
     direction="last"
-    href={queryParams.patch({ [domain]: { page: Math.max(1, totalPages) } })}
+    href={queryParams[domain].patch({ page: Math.max(1, totalPages) })}
     disabled={queryParams[domain].page >= totalPages}
     data-sveltekit-reset={false}
     />
@@ -173,5 +174,5 @@
     
 <ManageViewsSidePanel
     {domain}
-    config={config.filterConfig}
+    config={GLOBAL_CONFIG[domain].filterConfig}
 />

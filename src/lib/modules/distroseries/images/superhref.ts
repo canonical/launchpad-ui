@@ -6,6 +6,7 @@ import {
 } from "@canonical/superhref";
 import type { OwnedKey, SuperhrefPatchInput } from "@canonical/superhref";
 import { paginationCodecs, sortCodec } from "#lib/codecs/index.js";
+import { GLOBAL_CONFIG } from "#lib/launchpad-components/TableBrowser/globalConfig.js";
 import { ADD_TABLE_VIEW_MODES } from "#lib/modules/table-views/constants.js";
 import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
 import { DEFAULT_PAGE_SIZE } from "#lib/schemas/index.js";
@@ -20,7 +21,7 @@ import type { ImagesFilters } from "./filters/schema";
 import { DEFAULT_TABLE_VIEW_SLUG } from "./table-views/constants";
 
 export const PANEL_QUERY_PARAM = "panel";
-export const MANAGE_VIEWS_PANEL = "manage-views";
+export const MANAGE_VIEWS_PANEL = GLOBAL_CONFIG.images.manageViewsSlug;
 
 const imagesQuerySchema = {
   [MANAGE_VIEWS_PANEL]: withActions(

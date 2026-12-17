@@ -7,35 +7,21 @@ import {
   launchpadNameCodec,
   textCodec,
 } from "#lib/codecs/index.js";
-import {
-  MANAGE_VIEWS_PANEL as PANELS,
-  tableBrowserQueryCodecs,
-} from "#lib/launchpad-components/TableBrowser/codecs.js";
+import { tableBrowserQueryCodecs } from "#lib/launchpad-components/TableBrowser/codecs.js";
+import { GLOBAL_CONFIG } from "#lib/launchpad-components/TableBrowser/globalConfig.js";
+import { SORTABLE_PACKAGES_COLUMNS } from "#lib/modules/packages/constants.js";
 import {
   POCKETS,
   SEARCH_MATCHES,
 } from "#lib/modules/packages/filters/constants.js";
 import type { PackagesFilters } from "#lib/modules/packages/filters/schema.js";
 import { DEFAULT_TABLE_VIEW_SLUG } from "#lib/modules/packages/table-views/constants.js";
-import { MAX_PAGE_SIZE } from "#lib/schemas/index.js";
 import { page } from "$app/state";
 
-/** The packages table columns, in display order.*/
-export const PACKAGES_TABLE_COLUMNS = [
-  { key: "source-package", label: "Source package", sortable: true },
-  { key: "series", label: "Series", sortable: true },
-  { key: "pocket", label: "Pocket", sortable: true },
-  { key: "binary-packages", label: "Binary packages", sortable: false },
-  { key: "status", label: "Status", sortable: true },
-] as const satisfies readonly {
-  key: string;
-  label: string;
-  sortable: boolean;
-}[];
-
-export const SORTABLE_PACKAGES_COLUMNS = PACKAGES_TABLE_COLUMNS.flatMap(
-  (column) => (column.sortable ? [column.key] : []),
-);
+export {
+  PACKAGES_TABLE_COLUMNS,
+  SORTABLE_PACKAGES_COLUMNS,
+} from "./constants.js";
 
 /**
  * Create constant for the superhref key only
@@ -44,10 +30,10 @@ export const SORTABLE_PACKAGES_COLUMNS = PACKAGES_TABLE_COLUMNS.flatMap(
  */
 export const BINARY_PACKAGE_QUERY_PARAM = "binary-package";
 export const PANEL_QUERY_PARAM = "panel";
-export const MANAGE_VIEWS_PANEL = PANELS.packages;
+export const MANAGE_VIEWS_PANEL = GLOBAL_CONFIG.packages.manageViewsSlug;
 
 export const DEFAULT_PAGE_SIZE = 25;
-export const PAGE_SIZE_OPTIONS = [10, 25, 50, MAX_PAGE_SIZE];
+export const PAGE_SIZE_OPTIONS = GLOBAL_CONFIG.packages.pageSizeOptions;
 
 const { schema, actions } = tableBrowserQueryCodecs(
   "packages",

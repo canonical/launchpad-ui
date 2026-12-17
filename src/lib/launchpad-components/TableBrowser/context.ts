@@ -1,45 +1,77 @@
+import type {
+  BoundSuperhref,
+  Codec,
+  Parsed,
+  SectionPatch,
+  SectionSchema,
+  SuperhrefParsed,
+  SuperhrefPatch,
+} from "@canonical/superhref";
 import { createContext } from "svelte";
-import type { BoundImagesQueryParams } from "#lib/modules/distroseries/images/superhref.js";
-import type { BoundPackagesQueryParams } from "#lib/modules/packages/superhref.js";
+import type { PaginationCodecs } from "#lib/codecs/paginationCodecs.js";
+import type { Sort } from "#lib/codecs/sortCodec.js";
+import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
+import type { Domain } from "./codecs.js";
+import type { TableBrowserConfig } from "./globalConfig.js";
 
-type BoundQueryParamsByDomain = {
-  packages: BoundPackagesQueryParams;
-  images: BoundImagesQueryParams;
+type ManageViewsSection = SectionSchema<
+  {
+    edit: Codec<string | null>;
+    add: Codec<"new" | "bookmark" | null>;
+  },
+  {
+    closeForm: (
+      patch: SectionPatch<
+        Parsed<{
+          edit: Codec<string | null>;
+          add: Codec<"new" | "bookmark" | null>;
+        }>
+      >,
+    ) => string;
+  }
+>;
+
+type TableBrowserQuerySchema<D extends Domain> = {
+  panel: Codec<TableBrowserConfig<D>["manageViewsSlug"] | null>;
+} & Record<
+  D,
+  PaginationCodecs & {
+    view: Codec<string>;
+    sort: Codec<Sort<TableBrowserConfig<D>["sortableColumns"][number]>>;
+  }
+> &
+  Record<TableBrowserConfig<D>["manageViewsSlug"], ManageViewsSection>;
+
+type TableBrowserActions<D extends Domain> = {
+  setView: (
+    patch: SuperhrefPatch<TableBrowserQuerySchema<D>>,
+    state: SuperhrefParsed<TableBrowserQuerySchema<D>>,
+    view: string,
+  ) => string;
+  editView: (
+    patch: SuperhrefPatch<TableBrowserQuerySchema<D>>,
+    state: SuperhrefParsed<TableBrowserQuerySchema<D>>,
+    viewId: string,
+  ) => string;
+  addView: (
+    patch: SuperhrefPatch<TableBrowserQuerySchema<D>>,
+    state: SuperhrefParsed<TableBrowserQuerySchema<D>>,
+    addMode: AddTableViewMode,
+  ) => string;
 };
 
-type QueryParamsByDomain = {
-  packages: BoundPackagesQueryParams["packages"];
-  images: BoundImagesQueryParams["images"];
-};
-
-export type TableBrowserDomain = keyof BoundQueryParamsByDomain;
-
-export type TableBrowserContextFor<D extends TableBrowserDomain> = {
+export type TableBrowserContextFor<D extends Domain> = {
   readonly domain: D;
   readonly distro: string;
-  readonly openManageViews: () => string;
-  readonly queryParams: BoundQueryParamsByDomain[D] & {
-    [K in D]: QueryParamsByDomain[K];
-  };
+  readonly queryParams: BoundSuperhref<
+    TableBrowserQuerySchema<D>,
+    TableBrowserActions<D>
+  >;
 };
 
-export type TableBrowserContext = {
-  [D in TableBrowserDomain]: TableBrowserContextFor<D>;
-}[TableBrowserDomain];
+export const [getTableBrowserContext, setTableBrowserContext] =
+  createContext<TableBrowserContextFor<Domain>>();
 
-const [getContext, setTableBrowserContext] =
-  createContext<TableBrowserContext>();
+// const x: TableBrowserContextFor<"packages">;
 
-export function getTableBrowserContext(): TableBrowserContext;
-export function getTableBrowserContext<D extends TableBrowserDomain>(
-  domain: D,
-): TableBrowserContextFor<D>;
-export function getTableBrowserContext(domain?: TableBrowserDomain) {
-  const context = getContext();
-  if (domain !== undefined && context.domain !== domain) {
-    throw new Error(`Expected ${domain} table context, got ${context.domain}`);
-  }
-  return context;
-}
-
-export { setTableBrowserContext };
+// console.log(x.queryParams.addView());
