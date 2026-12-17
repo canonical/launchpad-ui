@@ -8,29 +8,31 @@ describe("package filter query parameters", () => {
     expect(
       QueryParams.parse(
         new URL(
-          "https://example.test/ubuntu/+source?search=%20superhref%20&match=exact" +
-            "&series=stonking&pocket=Updates&maintainer=~Ubuntu-MozillaTeam" +
-            "&signer=userl&ubuntu-change=1&all-statuses=1",
+          "https://example.test/ubuntu/+source?packages.search=%20superhref%20&packages.match=exact" +
+            "&packages.series=stonking&packages.pocket=Updates&packages.maintainer=~Ubuntu-MozillaTeam" +
+            "&packages.signer=userl&packages.ubuntu-change=1&packages.all-statuses=1",
         ),
       ),
     ).toEqual({
       "binary-package": null,
-      sort: { key: null, direction: "none", cycle: expect.any(Function) },
-      view: DEFAULT_TABLE_VIEW_SLUG,
       panel: null,
-      "manage-views": { edit: null, add: null },
-      search: "superhref",
-      match: "exact",
-      series: "stonking",
-      pocket: "Updates",
-      maintainer: "ubuntu-mozillateam",
-      signer: "userl",
-      "maintainer-search": null,
-      "signer-search": null,
-      "ubuntu-change": true,
-      "all-statuses": true,
-      page: 1,
-      "page-size": 25,
+      "packages-manage-views": { edit: null, add: null },
+      packages: {
+        sort: { key: null, direction: "none", cycle: expect.any(Function) },
+        view: DEFAULT_TABLE_VIEW_SLUG,
+        search: "superhref",
+        match: "exact",
+        series: "stonking",
+        pocket: "Updates",
+        maintainer: "ubuntu-mozillateam",
+        signer: "userl",
+        "maintainer-search": null,
+        "signer-search": null,
+        "ubuntu-change": true,
+        "all-statuses": true,
+        page: 1,
+        "page-size": 25,
+      },
     });
   });
 
@@ -38,11 +40,11 @@ describe("package filter query parameters", () => {
     expect(
       QueryParams.parse(
         new URL(
-          "https://example.test/ubuntu/+source?search=%20&match=wrong&series=bad%20name" +
-            "&pocket=wrong&maintainer=-invalid&signer=Bad%20Name&ubuntu-change=0" +
-            "&all-statuses=false&page=2&page-size=50",
+          "https://example.test/ubuntu/+source?packages.search=%20&packages.match=wrong&packages.series=bad%20name" +
+            "&packages.pocket=wrong&packages.maintainer=-invalid&packages.signer=Bad%20Name&packages.ubuntu-change=0" +
+            "&packages.all-statuses=false&packages.page=2&packages.page-size=50",
         ),
-      ),
+      ).packages,
     ).toMatchObject({
       search: null,
       match: "contains",
@@ -64,9 +66,9 @@ describe("package filter query parameters", () => {
     expect(
       QueryParams.parse(
         new URL(
-          `https://example.test/ubuntu/+source?series=${name}&maintainer=~${name}&signer=${name}`,
+          `https://example.test/ubuntu/+source?packages.series=${name}&packages.maintainer=~${name}&packages.signer=${name}`,
         ),
-      ),
+      ).packages,
     ).toMatchObject({
       series: expected,
       maintainer: expected,
@@ -82,28 +84,45 @@ describe("manage views actions", () => {
     );
   }
 
-  it("opens a view's edit form in place of the add form", () => {
-    expect(
-      bind("?view=mine&page=3&manage-views.add=new").editView("mine-id"),
-    ).toBe("?view=mine&page=3&panel=manage-views&manage-views.edit=mine-id");
-  });
-
-  it("opens the add form in place of an edit form", () => {
-    expect(bind("?view=mine&manage-views.edit=mine-id").addView("new")).toBe(
-      "?view=mine&panel=manage-views&manage-views.add=new",
+  it("resets the page and preserves filters when switching views", () => {
+    const href = bind("?packages.page=3&packages.signer=userl").setView("mine");
+    const { packages } = bind(href);
+    expect(packages).toMatchObject({ view: "mine", page: 1, signer: "userl" });
+    expect(bind(href).setView(DEFAULT_TABLE_VIEW_SLUG)).not.toContain(
+      "packages.view=",
     );
   });
 
-  it.each(["manage-views.edit=mine-id", "manage-views.add=new"])(
-    "closes the form opened with %s, keeping the panel open",
-    (formParam) => {
-      expect(
-        bind(`?view=mine&panel=manage-views&${formParam}`)[
-          "manage-views"
-        ].closeForm(),
-      ).toBe("?view=mine&panel=manage-views");
-    },
-  );
+  it("opens a view's edit form in place of the add form", () => {
+    expect(
+      bind(
+        "?packages.view=mine&packages.page=3&packages-manage-views.add=new",
+      ).editView("mine-id"),
+    ).toBe(
+      "?packages.view=mine&packages.page=3&panel=packages-manage-views&packages-manage-views.edit=mine-id",
+    );
+  });
+
+  it("opens the add form in place of an edit form", () => {
+    expect(
+      bind("?packages.view=mine&packages-manage-views.edit=mine-id").addView(
+        "new",
+      ),
+    ).toBe(
+      "?packages.view=mine&panel=packages-manage-views&packages-manage-views.add=new",
+    );
+  });
+
+  it.each([
+    "packages-manage-views.edit=mine-id",
+    "packages-manage-views.add=new",
+  ])("closes the form opened with %s, keeping the panel open", (formParam) => {
+    expect(
+      bind(`?packages.view=mine&panel=packages-manage-views&${formParam}`)[
+        "packages-manage-views"
+      ].closeForm(),
+    ).toBe("?packages.view=mine&panel=packages-manage-views");
+  });
 });
 
 describe("toPackagesFilters", () => {

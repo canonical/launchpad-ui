@@ -2,14 +2,13 @@
 
 import type { Snippet } from "svelte";
 import type { HTMLAnchorAttributes, SvelteHTMLElements } from "svelte/elements";
+import type { TableBrowserDomain } from "#lib/launchpad-components/TableBrowser/context.js";
 
 type BaseProps = Omit<SvelteHTMLElements["div"], "children">;
 
 export interface TableViewBarProps extends BaseProps {
-  /** The tabs to display, in the order they should appear */
-  items: TableViewBarItemProps[];
-  /** The `key` of the currently selected item. If no item matches, no tab is marked as current. */
-  current?: string;
+  defaultViewSlug: string;
+  domain: TableBrowserDomain;
   /**
    * The content to display at the end of the bar, after the tabs. Usually a set of action buttons.
    **/

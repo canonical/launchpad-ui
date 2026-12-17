@@ -4,29 +4,47 @@
   import { Button, Popover } from "@canonical/svelte-ds-app-launchpad";
   import type { PopoverMethods } from "@canonical/svelte-ds-app-launchpad";
   import { MenuContextualIcon } from "@canonical/svelte-icons";
+  import { untrack } from "svelte";
   import { SvelteMap } from "svelte/reactivity";
+  import { getTableBrowserContext } from "#lib/launchpad-components/TableBrowser/context.js";
+  import { resolveTableView } from "#lib/launchpad-components/TableBrowser/resolveTableView.js";
   import { ContextualMenuContent } from "../ContextualMenuContent/index.js";
   import { Tab } from "./common/index.js";
   import type { TableViewBarItemProps, TableViewBarProps } from "./types.js";
   import "./styles.css";
+  import { page } from "$app/state";
 
   const componentCssClassName = "ds table-view-bar";
 
   let {
     class: className,
-    items,
-    current,
     trailing,
     label,
+    defaultViewSlug,
+    domain,
     ...rest
   }: TableViewBarProps = $props();
 
+  const context = untrack(() => getTableBrowserContext(domain));
+  const table = $derived(context.queryParams[domain]);
+
+  const urlFilters = $derived(toPackagesFilters(table));
+  const storedTableViews = $derived(await getTableViews(distro));
+  
+
+  const tableViews = $derived(page.state.tableViews ?? storedTableViews);
+  const {
+    view: currentTableView,
+    filters,
+  } = $derived(resolveTableView(table.view, tableViews, urlFilters, defaultViewSlug));
+
+
   const tabSizes = new SvelteMap<string, number>();
   const selectedTabIndex = $derived(
-    items.findIndex(({ key }) => key === current),
+    filters.findIndex(({ key }) => key === currentTableView),
   );
   const selectedTab: TableViewBarItemProps | undefined = $derived(
-    items[selectedTabIndex],
+    filters[selectedTabIndex],
   );
   const selectedTabWidth = $derived(
     selectedTab ? (tabSizes.get(selectedTab.key) ?? 0) : 0,
@@ -40,7 +58,7 @@
 <div class={[componentCssClassName, className]} {...rest}>
   <nav aria-label={label}>
     <ul>
-      {#each items as { key, ...item }, index (key)}
+      {#each filters as { key, ...item }, index (key)}
         {const isSelectedBefore = $derived(
           selectedTabIndex !== -1 && selectedTabIndex < index,
         )}
@@ -83,7 +101,7 @@
           - role="list", because safari drops the list semantics for list-style: none elements if they are not in a nav: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/list-style#accessibility
         -->
         <ul role="list">
-          {#each items as { key, href, onclick, ...rest }, index (key)}
+          {#each filters as { key, href, onclick, ...rest }, index (key)}
             <li>
               <ContextualMenuContent.ButtonItem
                 {href}
@@ -110,11 +128,6 @@
 ```svelte
 <TableViewBar
   label="Package views"
-  current="all"
-  items={[
-    { key: "all", text: "All packages", href: "?" },
-    { key: "my-uploads", text: "My uploads", href: "?view=my-uploads" },
-  ]}
 >
   {#snippet trailing()}
     <Button importance="tertiary">Settings</Button>
