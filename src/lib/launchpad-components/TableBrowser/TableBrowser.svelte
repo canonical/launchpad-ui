@@ -7,8 +7,8 @@
   import { QueryParamsForm } from "../QueryParamsForm";
     import Filters from "./Filters.svelte";
     import ManageViewsSidePanel from "./ManageViewsSidePanel.svelte";
-  import { Domain } from "./codecs.js";
-  import { getTableBrowserContext } from "./context.js";
+    import type { Domain } from "./codecs.js";
+    import { getTableBrowserContext } from "./context.js";
   import { GLOBAL_CONFIG } from "./globalConfig.js";
   import type { TableBrowserProps, TableQuerySchema } from "./types";
   import { page } from "$app/state";
@@ -23,10 +23,9 @@
         row,
     }: TableBrowserProps<T, D> = $props();
 
-    const context = untrack(() => getTableBrowserContext());
+    const context = untrack(() => getTableBrowserContext(domain));
     const queryParams = $derived(context.queryParams);
     
-
     
     const isDefaultView = $derived(queryParams[domain].view === GLOBAL_CONFIG[domain].defaultViewSlug);
 </script>
@@ -47,7 +46,7 @@
     {/snippet}
 </TableViewBar>
 {#if isDefaultView}
-    <Filters {domain} {superhref} config={GLOBAL_CONFIG[domain].filterConfig} />
+    <Filters {domain} {superhref} />
 {:else}
     <FilterSummary
     config={PACKAGES_FILTER_REPRESENTATION}

@@ -14,15 +14,17 @@
   import PersonSearchFilter from "./filters/PersonSearchFilter.svelte";
   import SwitchFilter from "./filters/SwitchFilter.svelte";
   import TextSearchFilter from "./filters/TextSearchFilter.svelte";
+  import { GLOBAL_CONFIG } from "./globalConfig.js";
   import type { Filter, TableQuerySchema, TableSuperhref } from "./types.js";
   import { goto } from "$app/navigation";
   import { page } from "$app/state";
 
-  const { config, domain, superhref }: {
-    config: readonly Filter[];
+  const { domain, superhref }: {
     domain: D;
     superhref: TableSuperhref<D>;
   } = $props();
+
+  const config = GLOBAL_CONFIG[domain].filterConfig;
   const filterNames = $derived.by(() => {
     const section = superhref.parse(new URL(page.url.href))[domain];
     return config.map(({ key }) => {

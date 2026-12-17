@@ -5,6 +5,7 @@ import { ADD_TABLE_VIEW_MODES } from "#lib/modules/table-views/constants.js";
 import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
 import { MAX_PAGE_SIZE } from "#lib/schemas/index.js";
 import { GLOBAL_CONFIG } from "./globalConfig.js";
+import type { TableBrowserConfig } from "./globalConfig.js";
 
 export const Domain = {
   Packages: "packages",
@@ -26,7 +27,8 @@ export function tableBrowserQueryCodecs<
   defaultViewSlug: string,
   defaultPageSize = 25,
 ) {
-  const panel = GLOBAL_CONFIG[domain].manageViewsSlug;
+  const panel: TableBrowserConfig<D>["manageViewsSlug"] =
+    GLOBAL_CONFIG[domain].manageViewsSlug;
   const table = {
     ...filters,
     view: strCodec({ default: defaultViewSlug }),

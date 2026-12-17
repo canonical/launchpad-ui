@@ -4,21 +4,19 @@ import type { SwitchOption } from "#lib/components/common/index.js";
 import type { ImagesFilters } from "#lib/modules/distroseries/images/filters/schema.js";
 import type { PackagesFilters } from "#lib/modules/packages/filters/schema.js";
 import type { QueryParamsFormSchema } from "../QueryParamsForm/index.js";
-import type { TableBrowserDomain } from "./context";
+import type { Domain } from "./codecs.js";
 import type ChoicesFilter from "./filters/ChoicesFilter.svelte";
 import type PersonSearchFilter from "./filters/PersonSearchFilter.svelte";
 import type TextSearchFilter from "./filters/TextSearchFilter.svelte";
 
-export type TableQuerySchema<D extends TableBrowserDomain> = Record<
-  D,
-  PaginationCodecs
+export type TableQuerySchema<D extends Domain> = Record<D, PaginationCodecs>;
+export type TableSuperhref<D extends Domain> = QueryParamsFormSchema<
+  TableQuerySchema<D>
 >;
-export type TableSuperhref<D extends TableBrowserDomain> =
-  QueryParamsFormSchema<TableQuerySchema<D>>;
 
 export type TableBrowserProps<
   T extends { id: string | number },
-  D extends TableBrowserDomain,
+  D extends Domain,
 > = {
   domain: D;
   superhref: TableSuperhref<D>;

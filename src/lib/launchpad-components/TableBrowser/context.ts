@@ -2,6 +2,7 @@ import type {
   BoundSuperhref,
   Codec,
   Parsed,
+  SectionHandle,
   SectionPatch,
   SectionSchema,
   SuperhrefParsed,
@@ -13,6 +14,8 @@ import type { Sort } from "#lib/codecs/sortCodec.js";
 import type { AddTableViewMode } from "#lib/modules/table-views/constants.js";
 import type { Domain } from "./codecs.js";
 import type { TableBrowserConfig } from "./globalConfig.js";
+
+export type TableBrowserDomain = Domain;
 
 type ManageViewsSection = SectionSchema<
   {
@@ -63,14 +66,48 @@ type TableBrowserActions<D extends Domain> = {
 export type TableBrowserContextFor<D extends Domain> = {
   readonly domain: D;
   readonly distro: string;
-  readonly queryParams: BoundSuperhref<
-    TableBrowserQuerySchema<D>,
-    TableBrowserActions<D>
-  >;
+  readonly queryParams: Pick<
+    BoundSuperhref<TableBrowserQuerySchema<D>, TableBrowserActions<D>>,
+    "patch" | "setView" | "editView" | "addView"
+  > &
+    Record<
+      D,
+      SectionHandle<
+        PaginationCodecs & {
+          view: Codec<string>;
+          sort: Codec<Sort<TableBrowserConfig<D>["sortableColumns"][number]>>;
+        }
+      >
+    > & {
+      panel: TableBrowserConfig<D>["manageViewsSlug"] | null;
+      set: (
+        key: "panel",
+        value: TableBrowserConfig<D>["manageViewsSlug"] | null,
+      ) => string;
+    } & Record<
+      TableBrowserConfig<D>["manageViewsSlug"],
+      SectionHandle<ManageViewsSection>
+    >;
 };
 
-export const [getTableBrowserContext, setTableBrowserContext] =
-  createContext<TableBrowserContextFor<Domain>>();
+type TableBrowserContext = {
+  [SelectedDomain in Domain]: TableBrowserContextFor<SelectedDomain>;
+}[Domain];
+
+const [readTableBrowserContext, setTableBrowserContext] =
+  createContext<TableBrowserContext>();
+
+export { setTableBrowserContext };
+
+export function getTableBrowserContext<D extends Domain>(
+  domain: D,
+): TableBrowserContextFor<D> {
+  const context = readTableBrowserContext();
+  if (context.domain !== domain) {
+    throw new Error(`Expected table browser context for ${domain}`);
+  }
+  return context as unknown as TableBrowserContextFor<D>;
+}
 
 // const x: TableBrowserContextFor<"packages">;
 

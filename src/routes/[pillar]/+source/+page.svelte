@@ -3,10 +3,10 @@
   import { SettingsIcon } from "@canonical/svelte-icons";
   import { Pagination, TableViewBar } from "#lib/components/index.js";
   import TableBrowser from "#lib/launchpad-components/TableBrowser/TableBrowser.svelte";
-  import { GLOBAL_CONFIG } from "#lib/launchpad-components/TableBrowser/globalConfig.js";
   import {
     setTableBrowserContext,
   } from "#lib/launchpad-components/TableBrowser/context.js";
+  import type { TableBrowserContextFor } from "#lib/launchpad-components/TableBrowser/context.js";
   import {
     PageLayout,
     QueryParamsForm,
@@ -50,31 +50,29 @@
     view: currentTableView,
     filters,
     isDefaultView,
-  } = $derived(resolveTableView(queryParams.view, tableViews, urlFilters));
+  } = $derived(resolveTableView(queryParams.packages.view, tableViews, urlFilters));
 
   const sourcePackages = $derived(
     await getSourcePackages({
       distro,
       ...filters,
-      sortKey: queryParams.sort.key,
-      sortOrder: queryParams.sort.direction,
-      page: queryParams.page,
-      size: queryParams["page-size"],
+      sortKey: queryParams.packages.sort.key,
+      sortOrder: queryParams.packages.sort.direction,
+      page: queryParams.packages.page,
+      size: queryParams.packages["page-size"],
     }),
   );
 
-    setTableBrowserContext({
+    const browserContext: TableBrowserContextFor<"packages"> = {
       domain: "packages",
       get distro() {
         return distro;
       },
-      manageViewsPanel: GLOBAL_CONFIG.packages.manageViewsSlug,
-      openManageViews: () =>
-        queryParams.set("panel", GLOBAL_CONFIG.packages.manageViewsSlug),
       get queryParams() {
         return queryParams;
       },
-    });
+    };
+    setTableBrowserContext(browserContext);
 </script>
 
 <svelte:head>
